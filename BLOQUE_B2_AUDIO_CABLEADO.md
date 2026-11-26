@@ -327,3 +327,16 @@ dígamelo y preparo el componente y la lista de equipos.
 | Comprobar en Play con la consola | usted | 2 min |
 | Compresor en el bus de voz | opcional | 1 min |
 | Sonido 3D por máquina | propuesto, no hecho | — |
+
+---
+
+## Qué sigue
+
+Los seis pasos de esta guía están **completos**, incluido el compresor del bus de
+voz. Lo que queda es afinar los niveles de oído con el casco puesto, que es lo
+único que no se puede resolver leyendo el repositorio y lo que de verdad mueve el
+4,55 sobre 7 del instrumento.
+
+Está en [BLOQUE_B4_AFINACION_AUDIO.md](BLOQUE_B4_AFINACION_AUDIO.md), con el
+orden en que hay que tocar cada nivel y una tabla para anotar los números
+mientras afina.

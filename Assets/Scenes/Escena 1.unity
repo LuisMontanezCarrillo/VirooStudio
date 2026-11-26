@@ -37030,7 +37030,7 @@ MonoBehaviour:
   colocacion: 0
   escala: 0.0018
   ancla: {fileID: 374619245}
-  desplazamientoDelAncla: {x: 2.75, y: 1.2, z: -1}
+  desplazamientoDelAncla: {x: 2.75, y: 0.8, z: -1}
   giroSuavizado: 6
   distancia: 1.2
   altura: -0.3

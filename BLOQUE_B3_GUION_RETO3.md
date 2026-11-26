@@ -134,7 +134,7 @@ tablero es un campo del componente, no del `Transform`.
 | `Colocacion` | `Fijo Mirando Al Usuario` | igual que los otros dos |
 | `Escala` | **0.0018** | la misma que usa la pantalla del simulador |
 | `Ancla` | arrastre **`_SimDashboard`** | el tablero cuelga de la pantalla |
-| `Desplazamiento Del Ancla` | **2.75 · 1.2 · -1** | a la derecha de la pantalla, despegado de la pared y por encima del equipo |
+| `Desplazamiento Del Ancla` | **2.75 · 0.8 · -1** | a la derecha de la pantalla, despegado de la pared y por encima del equipo |
 | `Giro Suavizado` | 6 | el de siempre |
 | `Tamano De Letra` | **44** | la misma letra que los retos 1 y 2 |
 | `Cumplir Marca Los Anteriores` | **marcado** | los tres pasos son una secuencia real |
@@ -198,10 +198,11 @@ pantalla, no hay ningún punto que cumpla las dos condiciones a la vez.
 
 La huella exacta del pasteurizador no se puede medir desde los archivos: su
 prefab trae cuatro colliders de caja de 10 × 3,5 × 4,6 que son una envolvente y
-no el equipo. Por eso la salida fue subirlo. El 1,2 es el valor al que se llegó
-con el gizmo, bajando desde 1,4 hasta dejar el tablero rozando por encima de las
-tuberías: el centro queda a **2,26 m**, y el estudiante lo mira con unos **19° de
-cuello** desde `Punto_Inicio_Escena3`, frente a los 28° de la primera versión.
+no el equipo. Por eso la salida fue subirlo. El 0,8 es el valor al que se llegó
+con el gizmo, bajando desde 1,4 en dos pasos hasta dejar el tablero justo por
+encima de las tuberías: el centro queda a **1,86 m** y el borde inferior a 1,47,
+y el estudiante lo mira casi de frente desde `Punto_Inicio_Escena3`, frente a los
+28° de cuello de la primera versión.
 Sigue estando arriba, pero menos, porque ahora está 2,9 m más lejos de él y no
 encima de su cabeza. La z no se toca: el 1,10 m de separación de la pared es la
 condición que no se puede romper.
