@@ -12303,7 +12303,7 @@ PrefabInstance:
     - target: {fileID: 4785070134163023978, guid: f49ee90b201487a4990f125443e18689,
         type: 3}
       propertyPath: AlExplorarLoSuficiente.m_PersistentCalls.m_Calls.Array.size
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4785070134163023978, guid: f49ee90b201487a4990f125443e18689,
         type: 3}
@@ -30746,6 +30746,75 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1192847787}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1206398484
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1206398485}
+  - component: {fileID: 1206398486}
+  m_Layer: 0
+  m_Name: Guia_Numerica
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1206398485
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1206398484}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3817571384722755373}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1206398486
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1206398484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 386b477823a88b342857d2ed49df7d03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  registry: {fileID: 0}
+  hover: {fileID: 0}
+  altoDelNumero: 0.3
+  holguraSobreLaPieza: 0.25
+  colorDelNumero: {r: 1, g: 0.76, b: 0.18, a: 1}
+  dibujarPorEncima: 1
+  giroSuavizado: 6
+  empezarOculto: 0
+  avanzarConCualquiera: 1
+  AlCompletarElRecorrido:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 766416693}
+        m_TargetAssemblyTypeName: ViroLab.Multiusuario.GuionDePasos, Assembly-CSharp
+        m_MethodName: Cumplir
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 1
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  log: 1
 --- !u!1001 &1210423622
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -74905,6 +74974,7 @@ Transform:
   - {fileID: 1984606589}
   - {fileID: 766416692}
   - {fileID: 1454351756}
+  - {fileID: 1206398485}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3834981708564198463
