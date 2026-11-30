@@ -201,7 +201,18 @@ Era el bloque D1.
 
 ### Nota 7 — «Debería haber numeración sobre el modelo 3D»
 
-**Estado: ⬜ sin tocar**
+**Estado: ✅ resuelto en código y cableado**, pendiente de comprobar en la sala.
+`GuiaNumericaPasteurizador.cs` y el objeto `Guia_Numerica` en `Escena 1.unity`;
+el procedimiento está en `BLOQUE_D2_GUIA_NUMERICA.md`.
+
+El diagnóstico que sigue se conserva porque una de sus premisas resultó falsa, y
+eso vale más que el estado. **El orden sí existía**: los títulos de
+`subsystems.json` ya traían el número delante, de `1)` a `11)`, y `showLabel`
+estaba marcado en las piezas del recorrido. Lo que faltaba no era decidir la
+secuencia sino leerla; nadie consultaba esos campos. Conviene recordarlo antes de
+dar por costoso cualquiera de los hallazgos que quedan.
+
+**Diagnóstico original (⬜ sin tocar):**
 
 `PasteurizerPartsRegistry` indexa las piezas en diccionarios por nombre y por
 subsistema. **No existe ningún orden** en la estructura de datos, de modo que esto
@@ -319,7 +330,7 @@ Era el bloque D3, y tampoco está hecho.
 | 4 | Reto 3 fuera de la malla | 🟡 parcial | la misma reunión; sin medir con 4 visores |
 | 5 | Los participantes se pierden | ⬜ | nada |
 | 6 | Botones 2D no se reconocen | ⬜ | nada |
-| 7 | Falta numeración en el 3D | ⬜ | nada; el registro no tiene orden |
+| 7 | Falta numeración en el 3D | ✅ código + cableado | `GuiaNumericaPasteurizador.cs`; el orden sí estaba, en los títulos |
 | 8 | El tablero es grupal | ⬜ | nada; `SesionViroo` no se usa para turnos |
 | 9 | Sonido, ítem peor valorado (4,55/7) | ⬜ | no existe AudioMixer |
 | 10 | Imagen borrosa | ⛔ | fuera del proyecto; mitigable por diseño |

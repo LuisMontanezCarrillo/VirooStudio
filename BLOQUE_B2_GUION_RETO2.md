@@ -54,6 +54,13 @@ sola vez por tanda.
 recorrido el equipo, y marcarle el paso por insistir le diría que ya vio lo que
 no ha visto. Con el valor en 1 equivale al `On Part Pinned` que ya existía.
 
+> **Retirado.** Esta fila ya no está en la escena: su `Array.size` quedó en 0 al
+> entrar la guía numérica, que marca el mismo paso al completar las **once**
+> piezas en orden y no al consultar tres cualesquiera. El paso 3 de más abajo se
+> conserva como registro de cómo estaba, pero **no hay que cablearlo**. El
+> procedimiento vigente está en
+> [BLOQUE_D2_GUIA_NUMERICA.md](BLOQUE_D2_GUIA_NUMERICA.md).
+
 El mismo componente pasa a implementar `IReiniciable`, de modo que entre una
 tanda y la siguiente suelta la parte fijada y olvida el recorrido. Sin eso, una
 pieza teñida sobreviviría a la tanda y el estudiante nuevo la encontraría
@@ -495,7 +502,8 @@ Escriba **`3`**.
 | ☐ | `Avance_Reto1` | Avance En Grupo | `Despues Del Salto` | — `Mostrar()` | 5 → 6 | sin partir |
 | ☐ | `Avance_Reto1` | Avance En Grupo | `Despues Del Salto` | — `enabled(true)` del logo | 6 → 7 | sin partir |
 | ☐ | `Canvas_carrusel` | Controlador Carrusel | `Al Llegar A La Ultima` | **0** | 0 → 1 | sin partir |
-| ☐ | `Pasteurizador` | Pasteurizer Hover Handler | `Al Explorar Lo Suficiente` | **1** | 0 → 1 | sin partir |
+| — | ~~`Pasteurizador`~~ | ~~Pasteurizer Hover Handler~~ | ~~`Al Explorar Lo Suficiente`~~ | ~~**1**~~ | **retirada, no cablear** | — |
+| ☐ | `Guia_Numerica` | Guía numérica del recorrido | `Al Completar El Recorrido` | **1** | 0 → 1 | sin partir |
 | ☐ | `Logo proyecto 3D (Esc2)` | XR Simple Interactable | `Select Entered` | **2** | 1 → 2 | **partido** |
 | ☐ | `Canvas_Cuestionario` | Gestor Cuestionario | `On Transition Complete` | **3** | 1 → 2 | sin partir |
 | ☐ | `Canvas_Cuestionario` | Gestor Cuestionario | `On Transition Complete` | — `Cerrar()` | 2 → 3 | sin partir |
