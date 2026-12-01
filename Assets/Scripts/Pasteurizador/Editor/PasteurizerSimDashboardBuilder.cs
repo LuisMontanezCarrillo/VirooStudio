@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,10 +28,27 @@ namespace ViroLab.Pasteurizador.EditorTools
         private static readonly Color CTextDim  = new Color(0.45f, 0.55f, 0.65f, 1.00f);
 
         // ---- layout (en unidades de canvas) ----
-        // Canvas total 1600x900 (16:9 TV), scale 0.001 → 1.6m x 0.9m
+        // Canvas total 1600x900 (16:9 TV), scale 0.0018 -> 2.88m x 1.62m
         private const float CanvasW = 1600f;
         private const float CanvasH = 900f;
-        private const float WorldScale = 0.001f;
+
+        // COLOCACION EN LA ESCENA
+        // Estos tres valores estaban ajustados a mano en Escena 1.unity y se
+        // perdieron al regenerar el tablero el 30 de noviembre de 2026: con la
+        // escala de fabrica (0,001), sin giro y con Z negativo, el tablero quedaba
+        // plano contra el muro del fondo y medio metro por detras de el, de modo
+        // que lo atravesaba. Quedan aqui para que sobrevivan a la proxima
+        // regeneracion, que es lo que no ocurrio esta vez.
+        //
+        // El giro de 90 grados en Y es lo que lo pone de cara al estudiante: los
+        // ejes locales del objeto 'Simulador' no miran hacia la sala.
+        private const float WorldScale = 0.0018f;
+        private static readonly Vector3 PosicionLocal = new Vector3(-0.1f, 0.4f, 0.45f);
+        private static readonly Vector3 GiroLocal     = new Vector3(0f, 90f, 0f);
+
+        // Para dejar cableado el paso del reto 3; ver RecablearElPasoDelReto3.
+        private const string NombreDelGuionDelReto3 = "Guion_Reto3";
+        private const int PasoDelReto3AlEmpezar = 1;
 
         [MenuItem("Viroo/Pasteurizador HTST/13. Crear Dashboard Simulador en el TV", priority = 130)]
         public static void Build()
@@ -78,9 +96,9 @@ namespace ViroLab.Pasteurizador.EditorTools
             var rt = (RectTransform)canvasGO.transform;
             rt.sizeDelta = new Vector2(CanvasW, CanvasH);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            // Posicionar el canvas un poquito delante del plano del TV (Z+ 0.02m)
-            rt.localPosition = new Vector3(0f, 0f, -0.02f);
-            rt.localRotation = Quaternion.identity;
+            // Colocacion medida en la escena; ver el comentario de PosicionLocal.
+            rt.anchoredPosition3D = PosicionLocal;
+            rt.localRotation = Quaternion.Euler(GiroLocal);
             rt.localScale = Vector3.one * WorldScale;
 
             var canvas = canvasGO.GetComponent<Canvas>();
@@ -236,14 +254,16 @@ namespace ViroLab.Pasteurizador.EditorTools
             grid.childAlignment = TextAnchor.UpperCenter;
             grid.padding = new RectOffset((int)gridPadding, (int)gridPadding, 0, 0);
 
-            var startBtn    = BuildButton(btnArea, "StartBtn",    "▶  INICIAR",        13, out _);
+            // Sin triangulo ni flecha circular delante: la fuente del proyecto no
+            // los tiene y salian como un cuadro vacio. Ver PasteurizerSimDashboard.
+            var startBtn    = BuildButton(btnArea, "StartBtn",    "INICIAR",           13, out _);
             var stopBtn     = BuildButton(btnArea, "StopBtn",     "■  DETENER",        13, out _);
             var modeBtn     = BuildButton(btnArea, "ModeBtn",     "Modo:\nProducción", 11, out var modeLbl);
             var fillBtn     = BuildButton(btnArea, "FillBtn",     "V. Llenado\nOFF",   11, out var fillLbl);
             var hotPumpBtn  = BuildButton(btnArea, "HotPumpBtn",  "Calefactor\nOFF",   11, out var hotPumpLbl);
             var coldPumpBtn = BuildButton(btnArea, "ColdPumpBtn", "Refrigerador\nOFF",11, out var coldPumpLbl);
             var milkPumpBtn = BuildButton(btnArea, "MilkPumpBtn", "B. Producto\nOFF",  11, out var milkPumpLbl);
-            var resetBtn    = BuildButton(btnArea, "ResetBtn",    "↻  Reiniciar\nLote",11, out _);
+            var resetBtn    = BuildButton(btnArea, "ResetBtn",    "Reiniciar\nLote",   11, out _);
 
             // Colorear Iniciar / Detener distintivamente
             var startImg = startBtn.GetComponent<Image>();
@@ -421,6 +441,7 @@ namespace ViroLab.Pasteurizador.EditorTools
             // VENTANA EMERGENTE INICIAL (botón EMPEZAR) — arranca la guía por voz
             // ----------------------------------------------------------------
             BuildStartOverlay(canvasGO.transform);
+            RecablearElPasoDelReto3(canvasGO.transform);
 
             EditorSceneManager.MarkSceneDirty(tv.scene);
             Selection.activeObject = canvasGO;
@@ -441,6 +462,65 @@ namespace ViroLab.Pasteurizador.EditorTools
 
             Debug.Log("<color=lime>[SimDashboard]</color> ✅ Reconstrucción COMPLETA. " +
                       "Botones en grid 2 col. Entrá a Play y deberías ver 'INICIAR' / 'DETENER'.");
+        }
+
+        /// <summary>
+        /// Deja cableada la fila que marca el segundo paso del tablero del reto 3.
+        ///
+        /// POR QUE ESTA AQUI
+        /// -----------------
+        /// Regenerar el tablero borra _SimDashboard entero, y _StartOverlay va
+        /// dentro: nace con un PasteurizerStartOverlay nuevo y vacio. La fila que
+        /// alguien haya cableado a mano -Al Pulsar Empezar -> GuionDePasos.Cumplir(1)-
+        /// se va con el componente viejo, sin aviso y sin que se note mirando la
+        /// escena. Paso el 30 de noviembre de 2026 y se detecto contando las filas
+        /// de evento del archivo antes y despues: 73 contra 72.
+        ///
+        /// Ponerla aqui significa que el generador deja el tablero listo en vez de
+        /// dejarlo a medias. Si el objeto del guion no esta en la escena no se
+        /// hace nada y se avisa, porque esto no debe impedir construir el tablero.
+        /// </summary>
+        private static void RecablearElPasoDelReto3(Transform canvas)
+        {
+            var overlayTf = canvas.Find("_StartOverlay");
+            var overlay = overlayTf != null ? overlayTf.GetComponent<PasteurizerStartOverlay>() : null;
+            if (overlay == null) return;
+            if (overlay.AlPulsarEmpezar == null) overlay.AlPulsarEmpezar = new UnityEngine.Events.UnityEvent();
+
+            // El guion del reto 3 no se busca por tipo: hay tres GuionDePasos en la
+            // escena, uno por reto, y el que marca este paso es el del reto 3.
+            var objetoDelGuion = GameObject.Find(NombreDelGuionDelReto3);
+            if (objetoDelGuion == null)
+            {
+                Debug.LogWarning($"<color=yellow>[SimDashboard]</color> No encontre " +
+                                 $"'{NombreDelGuionDelReto3}' en la escena, asi que la fila " +
+                                 "de Al Pulsar Empezar queda vacia. Cablee a mano " +
+                                 "Al Pulsar Empezar -> GuionDePasos.Cumplir(1), o revise " +
+                                 "BLOQUE_B3_GUION_RETO3.md.", overlay);
+                return;
+            }
+
+            var guion = objetoDelGuion.GetComponent<ViroLab.Multiusuario.GuionDePasos>();
+            if (guion == null)
+            {
+                Debug.LogWarning($"<color=yellow>[SimDashboard]</color> " +
+                                 $"'{NombreDelGuionDelReto3}' no tiene el componente " +
+                                 "GuionDePasos. La fila de Al Pulsar Empezar queda vacia.",
+                                 objetoDelGuion);
+                return;
+            }
+
+            // Se limpia antes de anadir para que ejecutar el menu dos veces seguidas
+            // no deje la fila duplicada y el paso se marque dos veces.
+            int cuantas = overlay.AlPulsarEmpezar.GetPersistentEventCount();
+            for (int i = cuantas - 1; i >= 0; i--)
+                UnityEventTools.RemovePersistentListener(overlay.AlPulsarEmpezar, i);
+
+            UnityEventTools.AddIntPersistentListener(
+                overlay.AlPulsarEmpezar, guion.Cumplir, PasoDelReto3AlEmpezar);
+
+            Debug.Log($"<color=cyan>[SimDashboard]</color> Al Pulsar Empezar cableado a " +
+                      $"{NombreDelGuionDelReto3}.Cumplir({PasoDelReto3AlEmpezar}).", overlay);
         }
 
         // ====================================================================

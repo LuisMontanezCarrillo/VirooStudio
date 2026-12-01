@@ -416,9 +416,17 @@ namespace ViroLab.Pasteurizador.Simulator
 
             // Los rotulos de estos tres son fijos: el builder los escribe una vez
             // y RefreshButtons no los toca, asi que se ponen aqui.
-            PonerTexto(startBtn,      "2. ▶ Iniciar");
+            //
+            // SIN SIMBOLOS DELANTE. Llevaban un triangulo de reproduccion y una
+            // flecha circular, y LiberationSans SDF no tiene ninguno de los dos:
+            // TextMesh Pro los sustituia por un cuadro vacio, de modo que el
+            // estudiante leia "2. [] Iniciar" y "[] Reiniciar lote". Un cuadro
+            // vacio delante del texto no ayuda a reconocer el boton, que es
+            // justamente el hallazgo 6 de la auditoria. El cuadrado de Detener si
+            // existe en la fuente y se queda.
+            PonerTexto(startBtn,      "2. Iniciar");
             PonerTexto(stopBtn,       "■ Detener");
-            PonerTexto(resetBatchBtn, "↻ Reiniciar lote");
+            PonerTexto(resetBatchBtn, "Reiniciar lote");
         }
 
         /// Que falta para poder arrancar la bomba de producto, en el orden en que

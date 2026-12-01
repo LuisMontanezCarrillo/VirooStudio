@@ -165,15 +165,23 @@ namespace ViroLab.Multiusuario
         public float tamanoDeLetra = 44f;
 
         [Header("Marcas")]
-        // Estos dos son campos y no constantes a proposito. La fuente por
-        // defecto de TextMeshPro no siempre trae estos dos signos en su atlas, y
-        // cuando falta uno se dibuja un cuadrito vacio. Si eso pasa, se cambian
-        // aqui por "OK" y ">" sin tocar codigo.
-        [Tooltip("Signo del paso ya hecho. Si sale un cuadrito vacío, ponga OK.")]
-        public string marcaHecho = "✓";
+        // Estos dos son campos y no constantes a proposito, y la precaucion
+        // resulto necesaria: LiberationSans, la unica fuente del proyecto, no
+        // trae ni el visto ni el triangulo, de modo que TextMesh Pro los dibujaba
+        // como un cuadro vacio. El paso hecho y el paso en curso salian con el
+        // mismo signo y solo se distinguian por el color. Se comprobo el 30 de
+        // noviembre de 2026 en el log del editor, que avisa de cada glifo que le
+        // falta.
+        //
+        // Las marcas de ahora si estan en la fuente. Ojo si alguien vuelve a
+        // ponerlas bonitas: hay que mirar el log antes de darlo por bueno.
+        [Tooltip("Signo del paso ya hecho. Tiene que existir en la fuente: "
+                 + "LiberationSans no trae el visto y sale un cuadro vacío.")]
+        public string marcaHecho = "OK";
 
-        [Tooltip("Signo del paso actual. Si sale un cuadrito vacío, ponga >.")]
-        public string marcaActual = "▶";
+        [Tooltip("Signo del paso actual. Tiene que existir en la fuente: "
+                 + "LiberationSans no trae el triángulo y sale un cuadro vacío.")]
+        public string marcaActual = "»";
 
         [Tooltip("Marca de los pasos que quedaron sin hacer cuando el reto se "
                  + "cerró. No dice que estén hechos: dice que ya no se pueden hacer.")]
@@ -801,21 +809,25 @@ namespace ViroLab.Multiusuario
                 string t = pasos[i] != null ? pasos[i].texto : string.Empty;
                 string sangria = pasos[i] != null && pasos[i].sangrado ? "    " : string.Empty;
 
+                // El <pos=2em> alinea el texto de todos los pasos en la misma
+                // columna aunque las marcas midan distinto: "OK" ocupa el doble
+                // que el resto, y con un simple espacio detras la lista quedaba
+                // con el borde izquierdo dentado.
                 if (_hechos[i])
-                    sb.Append("<color=#6FCF97>").Append(marcaHecho).Append("</color> ")
+                    sb.Append("<color=#6FCF97>").Append(marcaHecho).Append("</color><pos=2em>")
                       .Append(sangria).Append("<color=#7E939F>").Append(t).Append("</color>");
                 // El omitido va antes que el "en curso" a proposito: al cerrarse el
                 // reto, PrimeroSinHacer() sigue senalando el primer paso sin hacer,
                 // que ahora es uno omitido, y sin esta rama saldria resaltado en
                 // blanco como si todavia hubiera algo que hacer.
                 else if (_omitidos[i])
-                    sb.Append("<color=#6B7A84>").Append(marcaOmitido).Append("</color> ")
+                    sb.Append("<color=#6B7A84>").Append(marcaOmitido).Append("</color><pos=2em>")
                       .Append(sangria).Append("<color=#6B7A84>").Append(t).Append("</color>");
                 else if (i == actual)
-                    sb.Append("<color=#FFC24B>").Append(marcaActual).Append("</color> ")
+                    sb.Append("<color=#FFC24B>").Append(marcaActual).Append("</color><pos=2em>")
                       .Append(sangria).Append("<b><color=#FFFFFF>").Append(t).Append("</color></b>");
                 else
-                    sb.Append("<color=#5C6B75>·</color> ")
+                    sb.Append("<color=#5C6B75>·</color><pos=2em>")
                       .Append(sangria).Append("<color=#93A3AD>").Append(t).Append("</color>");
 
                 if (i < pasos.Count - 1) sb.Append('\n');
