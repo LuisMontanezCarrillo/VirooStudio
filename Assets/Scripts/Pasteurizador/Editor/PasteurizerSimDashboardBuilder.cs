@@ -116,12 +116,40 @@ namespace ViroLab.Pasteurizador.EditorTools
             Stretch(bg.rectTransform);
 
             // ----------------------------------------------------------------
+            // FRANJA DEL PARTICIPANTE (sobre la topbar)
+            // ----------------------------------------------------------------
+            // Dos lineas finas que no estorban las lecturas: a la izquierda, de
+            // quien es este tablero; a la derecha, como va el grupo. Nacen de la
+            // nota 8 de la auditoria, y del hallazgo de que el simulador no esta
+            // en red: los cuatro visores tienen los botones vivos a la vez y
+            // seguramente nadie lo sabia.
+            var franja = NewContainer(canvasGO.transform, "FranjaParticipante",
+                new Vector2(0, 1), new Vector2(1, 1),
+                new Vector2(0.5f, 1),
+                new Vector2(0, -4), new Vector2(-20, 26));
+
+            var duenoLbl = AddText(franja, "Dueno", "Este tablero es tuyo",
+                                   15, CCyan, TextAlignmentOptions.Left);
+            duenoLbl.rectTransform.anchorMin = new Vector2(0, 0);
+            duenoLbl.rectTransform.anchorMax = new Vector2(0.5f, 1);
+            duenoLbl.rectTransform.offsetMin = new Vector2(12, 0);
+            duenoLbl.rectTransform.offsetMax = Vector2.zero;
+
+            var lotesLbl = AddText(franja, "Lotes", "",
+                                   15, CTextLo, TextAlignmentOptions.Right);
+            lotesLbl.rectTransform.anchorMin = new Vector2(0.5f, 0);
+            lotesLbl.rectTransform.anchorMax = new Vector2(1, 1);
+            lotesLbl.rectTransform.offsetMin = Vector2.zero;
+            lotesLbl.rectTransform.offsetMax = new Vector2(-12, 0);
+
+            // ----------------------------------------------------------------
             // TOPBAR (alto 160px)
             // ----------------------------------------------------------------
+            // Baja 26 px para dejar sitio a la franja de arriba.
             var topbar = NewContainer(canvasGO.transform, "TopBar",
                 new Vector2(0, 1), new Vector2(1, 1),
                 new Vector2(0.5f, 1),
-                new Vector2(0, -10), new Vector2(-20, 160));
+                new Vector2(0, -36), new Vector2(-20, 160));
 
             // Tile 1: Temp Calentamiento (grande)
             var (tile1, _) = BuildTile(topbar, "TileTempCal", "TEMP. CALENTAMIENTO",
@@ -363,6 +391,11 @@ namespace ViroLab.Pasteurizador.EditorTools
             // ----------------------------------------------------------------
             var dash = canvasGO.GetComponent<PasteurizerSimDashboard>();
             dash.engine = engine;
+            dash.duenoLbl = duenoLbl;
+            dash.lotesLbl = lotesLbl;
+            // El contador de lotes no se asigna aqui: vive en su propio objeto de
+            // la escena, junto a su accion de VIROO, y el tablero lo busca solo
+            // al arrancar. Asi regenerar el tablero no puede dejarlo colgando.
             dash.heatDisplay = heatDisplay;
             dash.stepDots = dots;
             dash.stepLabels = lbls;

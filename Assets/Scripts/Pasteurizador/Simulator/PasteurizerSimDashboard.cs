@@ -17,6 +17,33 @@ namespace ViroLab.Pasteurizador.Simulator
         [Header("Motor")]
         public PasteurizerSimEngine engine;
 
+        // ================================================================
+        //  De quién es este tablero, y cómo va el grupo
+        // ================================================================
+        //
+        // Las pruebas dejaron la nota de que «unas gafas resuelven y las demás
+        // ven». No era un problema de permisos: el simulador no está en red y
+        // cada visor corre su propia planta, de modo que los cuatro tienen los
+        // botones vivos a la vez. Lo más probable es que no lo supieran.
+        //
+        // Estas dos líneas lo dicen en voz alta. La primera, que el tablero
+        // responde a quien lo mira; la segunda, cómo va el grupo, para que
+        // terminar el lote siga siendo algo que se hace con los demás y no una
+        // tarea solitaria.
+
+        [Header("Participante")]
+        [Tooltip("Línea que dice de quién es este tablero. La rellena el " +
+                 "generador; no hay que cablearla.")]
+        public TMP_Text duenoLbl;
+
+        [Tooltip("Marcador de lotes completados en la sala. La rellena el " +
+                 "generador; no hay que cablearla.")]
+        public TMP_Text lotesLbl;
+
+        [Tooltip("Contador de lotes del grupo. Si se deja vacío se busca solo " +
+                 "al arrancar. Sin él, el marcador no se muestra.")]
+        public ViroLab.Multiusuario.ConteoDeLotes conteoDeLotes;
+
         [Header("Topbar - Temp Calentamiento (grande)")]
         public TMP_Text heatDisplay;
 
@@ -270,6 +297,7 @@ namespace ViroLab.Pasteurizador.Simulator
             AplicarRejillaDeUnaColumna();
             OrdenarYNumerarBotones();
             AplicarLegibilidadDelDiagrama();
+            EscribirDeQuienEsEsteTablero();
 
             if (!ocultarHastaElReto3) return;
 
@@ -320,6 +348,10 @@ namespace ViroLab.Pasteurizador.Simulator
         public void ReiniciarAlInicio()
         {
             if (ocultarHastaElReto3) FijarVisible(false);
+
+            // El puesto se vuelve a escribir porque entre tandas cambia quién
+            // está en la sala, y con ello el número de cada uno.
+            EscribirDeQuienEsEsteTablero();
         }
 
         /// Enciende el tablero. La llama la transicion al reto 3 y la red de
@@ -729,6 +761,55 @@ namespace ViroLab.Pasteurizador.Simulator
             RefreshBatchMetrics();
             RefreshHints();
             RefreshPlant();
+            RefreshLotesDelGrupo();
+        }
+
+        // ====================================================================
+        //  De quién es este tablero, y cómo va el grupo
+        // ====================================================================
+
+        /// <summary>
+        /// Escribe la línea que dice que este tablero responde a quien lo está
+        /// mirando. El puesto sale de SesionViroo, que lo calcula igual en todos
+        /// los clientes ordenando por identificador, de modo que cada uno ve un
+        /// número distinto y estable sin negociar nada.
+        ///
+        /// Sin sesión de VIROO —pruebas en el editor— SesionViroo devuelve
+        /// puesto 0 y un participante, y entonces el número sobra: se dice solo
+        /// que el tablero es suyo.
+        /// </summary>
+        private void EscribirDeQuienEsEsteTablero()
+        {
+            if (conteoDeLotes == null)
+                conteoDeLotes = FindFirstObjectByType<ViroLab.Multiusuario.ConteoDeLotes>();
+
+            if (duenoLbl == null) return;
+
+            int cuantos = ViroLab.Multiusuario.SesionViroo.ParticipantesConectados();
+            int puesto = ViroLab.Multiusuario.SesionViroo.IndiceDelJugadorLocal() + 1;
+
+            duenoLbl.text = cuantos <= 1
+                ? "Este tablero es tuyo"
+                : $"Este tablero es tuyo · participante {puesto} de {cuantos}";
+        }
+
+        /// <summary>
+        /// Repinta el marcador de lotes del grupo. Se hace en Update y no al
+        /// recibir el aviso porque el número de participantes esperados puede
+        /// cambiar si alguien entra o sale de la sala, y porque así el tablero
+        /// no depende de que nadie le avise.
+        /// </summary>
+        private void RefreshLotesDelGrupo()
+        {
+            if (lotesLbl == null) return;
+
+            if (conteoDeLotes == null)
+            {
+                lotesLbl.text = string.Empty;
+                return;
+            }
+
+            lotesLbl.text = $"Lotes completados: {conteoDeLotes.Marcador()}";
         }
 
         // ====================================================================
