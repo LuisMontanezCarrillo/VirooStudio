@@ -131,8 +131,27 @@ namespace ViroLab.Pasteurizador.Simulator
         public void StartPlant()
         {
             if (!energyOn) { hint = "Primero encender Energía."; return; }
+            // Dos maneras de arrancar un CIP que no puede correr, y ninguna avisaba:
+            //
+            //  - cipStep == CipSteps.Length: el ciclo anterior llego al final y
+            //    Step() ya no entra en su rama. La planta se pondria «en marcha», el
+            //    Step saldria por el return del CIP sin tocar nada y el estudiante se
+            //    quedaria mirando una planta muerta.
+            //  - cipTime == 0 con cipStep == 0: lo que dejan ResetBatch y ResetPlant,
+            //    que reponen el contador pero NO el modo. Al pulsar Iniciar, cipTime
+            //    ya esta en cero, de modo que Step() cierra un paso por fotograma y
+            //    los cinco pasos -315 s de limpieza- se consumen en una decima.
+            //
+            // En los dos casos se repone el ciclo desde el primer paso.
+            if (mode == Mode.Cip && (cipStep >= CipSteps.Length || cipTime <= 0f))
+            {
+                cipStep = 0;
+                cipTime = CipSteps[0].duration;
+            }
             running = true;
-            hint = "Abrir V. Llenado y luego Calefactor.";
+            hint = mode == Mode.Cip
+                 ? "Limpieza en curso. Para procesar, volver a Modo de operación."
+                 : "Abrir V. Llenado y luego Calefactor.";
         }
 
         public void StopPlant()
@@ -144,9 +163,22 @@ namespace ViroLab.Pasteurizador.Simulator
 
         public void ToggleMode()
         {
+            // Era el unico boton del tablero sin enclavamiento ni aviso, y esta justo
+            // encima de DETENER. Con la planta en marcha, pasar a CIP congelaba el
+            // lote -Step() sale por el return de la rama del CIP- sin decir nada: y
+            // como HandleCorrections solo reacciona a los cambios de hint, tampoco
+            // sonaba ninguna de las cuatro locuciones correctivas.
+            if (running)
+            {
+                hint = "Detener la planta antes de cambiar de modo.";
+                return;
+            }
             mode = mode == Mode.Production ? Mode.Cip : Mode.Production;
-            if (mode == Mode.Cip) { cipStep = 0; cipTime = CipSteps[0].duration; }
-            else                  { cipStep = 0; cipTime = 0f; }
+            cipStep = 0;
+            cipTime = mode == Mode.Cip ? CipSteps[0].duration : 0f;
+            hint = mode == Mode.Cip
+                 ? "Modo limpieza CIP. Pulsar Iniciar para los cinco pasos."
+                 : "Modo de operación. Pulsar Iniciar.";
         }
 
         public void ToggleFill()

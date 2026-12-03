@@ -184,9 +184,12 @@ namespace ViroLab.Pasteurizador.Simulator
         public Color colorAlarm  = new Color(1.00f, 0.30f, 0.30f);
         public Color colorOff    = new Color(0.45f, 0.50f, 0.55f);
         public Color colorActive = new Color(0.00f, 0.88f, 1.00f);
-        public Color colorBtnOn  = new Color(0.00f, 0.55f, 0.85f);
-        public Color colorBtnOff = new Color(0.16f, 0.20f, 0.25f);
-        public Color colorBtnDis = new Color(0.10f, 0.12f, 0.14f);
+        // Colores del BORDE de los botones, no del relleno (bloque D1).
+        // El generador del tablero los reasigna al regenerar, porque Unity
+        // serializa el valor de la instancia y cambiarlos aqui no toca la escena.
+        public Color colorBtnOn  = new Color(0.13f, 0.72f, 0.45f);   // verde: activo
+        public Color colorBtnOff = new Color(0.33f, 0.50f, 0.62f);   // azul: disponible
+        public Color colorBtnDis = new Color(0.28f, 0.32f, 0.38f);   // gris: aun no procede
 
         // ====================================================================
         //  Legibilidad y visibilidad (bloque A de los ajustes previos a las
@@ -793,11 +796,23 @@ namespace ViroLab.Pasteurizador.Simulator
                 : $"Este tablero es tuyo · participante {puesto} de {cuantos}";
         }
 
+        private const float SegundosEntreLecturasDelConteo = 0.5f;
+        private float _proximaLecturaDelConteo;
+
         /// <summary>
-        /// Repinta el marcador de lotes del grupo. Se hace en Update y no al
-        /// recibir el aviso porque el número de participantes esperados puede
-        /// cambiar si alguien entra o sale de la sala, y porque así el tablero
-        /// no depende de que nadie le avise.
+        /// Repinta el marcador de lotes del grupo. Se sondea, en vez de esperar el
+        /// aviso, porque el número de participantes esperados puede cambiar si
+        /// alguien entra o sale de la sala, y así el tablero no depende de que
+        /// nadie le avise.
+        ///
+        /// CADA MEDIO SEGUNDO, NO CADA FOTOGRAMA. Marcador() pasa por
+        /// ConteoDeLotes.Esperados() y acaba en SesionViroo, que recorre toda la
+        /// escena con FindObjectsByType&lt;Player&gt; y además construye dos listas,
+        /// una conversión por jugador y un Sort. En Update eso son unas setenta
+        /// barridas por segundo para leer un número que cambia una vez cada varios
+        /// minutos. Hoy no cuesta nada porque conteoDeLotes es nulo y la función
+        /// sale arriba; costaría justo el día en que se añada el componente a la
+        /// escena, que es el día de la sesión.
         /// </summary>
         private void RefreshLotesDelGrupo()
         {
@@ -808,6 +823,9 @@ namespace ViroLab.Pasteurizador.Simulator
                 lotesLbl.text = string.Empty;
                 return;
             }
+
+            if (Time.time < _proximaLecturaDelConteo) return;
+            _proximaLecturaDelConteo = Time.time + SegundosEntreLecturasDelConteo;
 
             lotesLbl.text = $"Lotes completados: {conteoDeLotes.Marcador()}";
         }
@@ -1061,14 +1079,32 @@ namespace ViroLab.Pasteurizador.Simulator
                 milkPumpLbl.text = $"{n6}Bomba de producto\n{estado}";
             }
 
+            // El color va al BORDE de cada boton, no al relleno. Ver BuildButton
+            // en PasteurizerSimDashboardBuilder: el relleno es el targetGraphic y
+            // se lo queda el tinte de pulsacion. Antes del bloque D1 ambos caian
+            // sobre la misma imagen, esta linea corria cada fotograma y borraba el
+            // tinte, de modo que pulsar no producia ningun cambio visible.
+            //
+            // Ninguno de los nueve se vuelve NO interactuable a proposito. Pulsar
+            // fuera de orden tiene que seguir siendo posible, porque es lo que
+            // dispara las cuatro locuciones correctivas (VO_Sim_E1 a E4). El gris
+            // avisa de que todavia no procede; no lo impide.
             SetBtnColor(energyBtn,   engine.energyOn);
-            SetBtnColor(fillBtn,     engine.fillOn);
-            SetBtnColor(hotPumpBtn,  engine.pumpHotOn);
-            SetBtnColor(coldPumpBtn, engine.pumpColdOn);
+            SetBtnColor(startBtn,    engine.running,
+                disabled: !engine.energyOn && !engine.running);
+            SetBtnColor(stopBtn,     false,
+                disabled: !engine.running);
+            SetBtnColor(fillBtn,     engine.fillOn,
+                disabled: !engine.CanFill() && !engine.fillOn);
+            SetBtnColor(hotPumpBtn,  engine.pumpHotOn,
+                disabled: !engine.CanStartHot() && !engine.pumpHotOn);
+            SetBtnColor(coldPumpBtn, engine.pumpColdOn,
+                disabled: !engine.CanStartCold() && !engine.pumpColdOn);
             SetBtnColor(milkPumpBtn, engine.pumpMilkOn,
                 disabled: !engine.CanStartMilk() && !engine.pumpMilkOn);
         }
 
+        /// Pinta el borde del boton. `disabled` no apaga el boton: solo lo dice.
         private void SetBtnColor(Button btn, bool on, bool disabled = false)
         {
             if (btn == null) return;

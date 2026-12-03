@@ -365,6 +365,35 @@ public class MezcladorDeAudio : MonoBehaviour, IReiniciable
         if (guias != null)
             foreach (var g in guias)
                 if (g != null && g.source != null) _vocesConocidas.Add(g.source);
+
+        // 3. Las dos voces de la EXPLICACION: el carrusel de diapositivas y el
+        //    cuestionario del reto 2.
+        //
+        //    Hay que preguntarselo a sus componentes por la misma razon que a la
+        //    guia: sus AudioSource no traen clip en la escena -se lo pone el script
+        //    en ejecucion- y se llaman Canvas_carrusel y Canvas_Cuestionario, de
+        //    modo que caian en la regla de nombre "Canvas_" de Clasificar y se
+        //    iban a Interfaz. Eso las dejaba 5 dB por debajo de su sitio y fuera
+        //    del compresor del bus de voz: literalmente el "poco sonido de la
+        //    explicacion" que escribieron los estudiantes el 29 de septiembre.
+        //
+        //    No sirve consultar a NarradorUnico, que si las conoce: su registro se
+        //    llena en OnEnable y se vacia en OnDisable, asi que lo que valga
+        //    dependeria de en que fotograma caiga el rastreo. El campo serializado
+        //    esta siempre.
+        var carruseles = Object.FindObjectsByType<ControladorCarrusel>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+        if (carruseles != null)
+            foreach (var c in carruseles)
+                if (c != null && c.reproductorAudio != null)
+                    _vocesConocidas.Add(c.reproductorAudio);
+
+        var cuestionarios = Object.FindObjectsByType<GestorCuestionario>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+        if (cuestionarios != null)
+            foreach (var q in cuestionarios)
+                if (q != null && q.reproductorAudio != null)
+                    _vocesConocidas.Add(q.reproductorAudio);
     }
 
     // ================================================================

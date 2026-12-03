@@ -27,6 +27,20 @@ namespace ViroLab.Pasteurizador.EditorTools
         private static readonly Color CTextLo   = new Color(0.62f, 0.75f, 0.85f, 1.00f);
         private static readonly Color CTextDim  = new Color(0.45f, 0.55f, 0.65f, 1.00f);
 
+        // ---- BOTONES (bloque D1) ----
+        // El objeto del boton lleva el BORDE y el relleno va en un hijo. El motivo
+        // es que el tinte de pulsacion de Unity se escribe sobre el targetGraphic,
+        // y el Dashboard escribe el color de estado cada fotograma: cuando los dos
+        // caen sobre la misma imagen, el estado pisa al tinte y pulsar no se nota.
+        // Separados, el borde dice en que estado esta y el relleno responde al dedo.
+        private static readonly Color CBtnRelleno = new Color(0.16f, 0.21f, 0.28f, 1.00f);
+        private static readonly Color CBtnBorde   = new Color(0.33f, 0.50f, 0.62f, 1.00f);
+        private const float GrosorDelBorde = 4f;   // unidades de canvas; 1 u = 1,8 mm
+        // Los dos valores que el Dashboard reaplica en Awake y en Start. Si no
+        // coinciden con los suyos, el editor ensena una cosa y corre otra.
+        private const int LetraDelBoton = 18;      // = minFontSize del Dashboard
+        private const float AltoDeCelda = 54f;     // = altoBotonUnaColumna
+
         // ---- layout (en unidades de canvas) ----
         // Canvas total 1600x900 (16:9 TV), scale 0.0018 -> 2.88m x 1.62m
         private const float CanvasW = 1600f;
@@ -82,7 +96,8 @@ namespace ViroLab.Pasteurizador.EditorTools
                 Debug.Log($"<color=yellow>[SimDashboard]</color> Borrando _SimDashboard previo...");
                 Object.DestroyImmediate(existing.gameObject);
             }
-            Debug.Log("<color=cyan>[SimDashboard]</color> Construyendo dashboard nuevo (grid 2 cols, español)...");
+            Debug.Log("<color=cyan>[SimDashboard]</color> Construyendo dashboard nuevo " +
+                      "(una columna de botones, español)...");
 
             // Asegurar el engine en el TV (necesario para que el Dashboard.engine != null)
             var engine = tv.GetComponent<PasteurizerSimEngine>();
@@ -250,7 +265,7 @@ namespace ViroLab.Pasteurizador.EditorTools
                 new Vector2(0.5f, 1),
                 new Vector2(0, -36), new Vector2(-16, 0));
             energyArea.sizeDelta = new Vector2(-16, 44);
-            var energyBtn = BuildButton(energyArea, "EnergyBtn", "1. ENERGÍA: OFF", 16, out var energyLbl);
+            var energyBtn = BuildButton(energyArea, "EnergyBtn", "1. ENERGÍA: OFF", LetraDelBoton, out var energyLbl);
             var energyBtnRT = energyBtn.GetComponent<RectTransform>();
             energyBtnRT.anchorMin = Vector2.zero; energyBtnRT.anchorMax = Vector2.one;
             energyBtnRT.offsetMin = new Vector2(8, 0); energyBtnRT.offsetMax = new Vector2(-8, 0);
@@ -258,46 +273,69 @@ namespace ViroLab.Pasteurizador.EditorTools
             var energyLE = energyBtn.GetComponent<LayoutElement>();
             if (energyLE != null) energyLE.preferredHeight = 44;
 
-            // ===== Botones en GRID 2 columnas (más compacto) =====
-            // Calculamos cellSize a partir del ancho del panel para asegurar
-            // que SIEMPRE entren 2 columnas (panel 280px → cada celda ~120px)
-            const float panelWidth = 280f;     // mismo valor que offsetMax.x del panel
-            const float gridPadding = 8f;       // a cada lado
+            // ===== Los botones, en UNA sola columna =====
+            // Los rotulos crecieron en noviembre ("Valvula de llenado",
+            // "CALENTANDO 65 grados") y seguian metidos en celdas de 121 x 50:
+            // el texto se partia a mitad de palabra y los botones parecian
+            // etiquetas. En una columna caben enteros en dos lineas.
+            //
+            // El ancho se calcula, no se escribe a mano, porque una celda mas
+            // ancha que su contenedor se sale del panel sin avisar: el grid no
+            // recorta ni reduce. El panel NO se estira (anchorMin.x y anchorMax.x
+            // valen 0 los dos), de modo que su ancho es offsetMax.x - offsetMin.x.
+            const float anchoDelPanel = 270f;   // 280 - 10, ver panelRT mas arriba
+            const float margenDelArea = 16f;    // lo que btnArea deja a la derecha
+            const float gridPadding = 8f;       // a cada lado, dentro del area
             const float gridSpacing = 6f;
-            float cellW = (panelWidth - 2 * gridPadding - gridSpacing) * 0.5f - 8f; // ~118
-            float cellH = 50f;
+            float cellW = anchoDelPanel - margenDelArea - 2 * gridPadding;   // 238
+            // El Dashboard REAPLICA la rejilla en Start, con su propio campo
+            // altoBotonUnaColumna: dos numeros distintos significan que lo que se
+            // ve en el editor no es lo que corre. Se usa el mismo aqui y alla.
+            // 54 es el techo: ocho botones son 8 x (54 + 6) + 12 = 492 unidades, y
+            // del borde inferior del boton de energia (-88) a la cabecera de los
+            // deslizadores (-592) hay 504.
+            float cellH = AltoDeCelda;
 
             var btnArea = NewContainer(panel, "ButtonsGrid",
                 new Vector2(0, 1), new Vector2(1, 1),
                 new Vector2(0.5f, 1),
                 new Vector2(0, -88), new Vector2(-16, 0));
-            btnArea.sizeDelta = new Vector2(-16, (cellH + gridSpacing) * 4 + 12);
+            btnArea.sizeDelta = new Vector2(-margenDelArea, (cellH + gridSpacing) * 8 + 12);
             var grid = btnArea.gameObject.AddComponent<GridLayoutGroup>();
             grid.cellSize = new Vector2(cellW, cellH);
             grid.spacing = new Vector2(gridSpacing, gridSpacing);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            grid.constraintCount = 2;
+            grid.constraintCount = 1;
             grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
             grid.startAxis = GridLayoutGroup.Axis.Horizontal;
             grid.childAlignment = TextAnchor.UpperCenter;
             grid.padding = new RectOffset((int)gridPadding, (int)gridPadding, 0, 0);
 
+            // Los tamanos van en LetraDelBoton y no en un numero suelto porque el
+            // Dashboard sube a minFontSize (18) cuanto este por debajo dentro de
+            // PanelControl, en Awake: escribir 13 aqui solo enganaba a quien lo
+            // leyera, y el rotulo corria a 18 de todas formas.
+            //
             // Sin triangulo ni flecha circular delante: la fuente del proyecto no
             // los tiene y salian como un cuadro vacio. Ver PasteurizerSimDashboard.
-            var startBtn    = BuildButton(btnArea, "StartBtn",    "INICIAR",           13, out _);
-            var stopBtn     = BuildButton(btnArea, "StopBtn",     "■  DETENER",        13, out _);
-            var modeBtn     = BuildButton(btnArea, "ModeBtn",     "Modo:\nProducción", 11, out var modeLbl);
-            var fillBtn     = BuildButton(btnArea, "FillBtn",     "V. Llenado\nOFF",   11, out var fillLbl);
-            var hotPumpBtn  = BuildButton(btnArea, "HotPumpBtn",  "Calefactor\nOFF",   11, out var hotPumpLbl);
-            var coldPumpBtn = BuildButton(btnArea, "ColdPumpBtn", "Refrigerador\nOFF",11, out var coldPumpLbl);
-            var milkPumpBtn = BuildButton(btnArea, "MilkPumpBtn", "B. Producto\nOFF",  11, out var milkPumpLbl);
-            var resetBtn    = BuildButton(btnArea, "ResetBtn",    "Reiniciar\nLote",   11, out _);
+            // El cuadro negro delante de DETENER se retira por lo mismo que el
+            // triangulo y la flecha: la fuente del proyecto no lo trae.
+            // Los rotulos de aqui son solo el estado inicial; el Dashboard los
+            // reescribe cada fotograma con el numero de paso y el motivo.
+            var startBtn    = BuildButton(btnArea, "StartBtn",    "INICIAR", LetraDelBoton, out _);
+            var stopBtn     = BuildButton(btnArea, "StopBtn",     "DETENER", LetraDelBoton, out _);
+            var modeBtn     = BuildButton(btnArea, "ModeBtn",     "Modo de operación\nProducción", LetraDelBoton, out var modeLbl);
+            var fillBtn     = BuildButton(btnArea, "FillBtn",     "Válvula de llenado\nCERRADA", LetraDelBoton, out var fillLbl);
+            var hotPumpBtn  = BuildButton(btnArea, "HotPumpBtn",  "Calefactor\nAPAGADO", LetraDelBoton, out var hotPumpLbl);
+            var coldPumpBtn = BuildButton(btnArea, "ColdPumpBtn", "Refrigerador\nAPAGADO", LetraDelBoton, out var coldPumpLbl);
+            var milkPumpBtn = BuildButton(btnArea, "MilkPumpBtn", "Bomba de producto\nAPAGADA", LetraDelBoton, out var milkPumpLbl);
+            var resetBtn    = BuildButton(btnArea, "ResetBtn",    "Reiniciar lote", LetraDelBoton, out _);
 
-            // Colorear Iniciar / Detener distintivamente
-            var startImg = startBtn.GetComponent<Image>();
-            if (startImg != null) startImg.color = new Color(0.20f, 0.55f, 0.30f); // verde
-            var stopImg = stopBtn.GetComponent<Image>();
-            if (stopImg != null) stopImg.color = new Color(0.65f, 0.20f, 0.20f); // rojo
+            // Iniciar y Detener llevan color propio. Va en el ColorBlock, que es lo
+            // que el tinte de pulsacion modula; si se escribiera sobre la imagen, la
+            // pulsacion lo borraria en el fotograma siguiente.
+            startBtn.colors = BloqueDeColor(new Color(0.20f, 0.55f, 0.30f));  // verde
+            stopBtn.colors  = BloqueDeColor(new Color(0.65f, 0.20f, 0.20f));  // rojo
 
             // ===== Sliders abajo del panel =====
             var sliderArea = NewContainer(panel, "Sliders",
@@ -391,6 +429,13 @@ namespace ViroLab.Pasteurizador.EditorTools
             // ----------------------------------------------------------------
             var dash = canvasGO.GetComponent<PasteurizerSimDashboard>();
             dash.engine = engine;
+            // Colores de estado del borde (bloque D1). Se asignan aqui porque
+            // Unity serializa el valor de la instancia: cambiar el valor por
+            // defecto en el C# no toca un componente que ya existe en la escena.
+            dash.colorBtnOn  = new Color(0.13f, 0.72f, 0.45f);   // verde: esta activo
+            dash.colorBtnOff = CBtnBorde;                        // azul apagado: disponible
+            dash.colorBtnDis = new Color(0.28f, 0.32f, 0.38f);   // gris: todavia no procede
+            dash.altoBotonUnaColumna = AltoDeCelda;
             dash.duenoLbl = duenoLbl;
             dash.lotesLbl = lotesLbl;
             // El contador de lotes no se asigna aqui: vive en su propio objeto de
@@ -480,21 +525,24 @@ namespace ViroLab.Pasteurizador.EditorTools
             Selection.activeObject = canvasGO;
 
             EditorUtility.DisplayDialog("Pasteurizador HTST",
-                "✅ DASHBOARD RECONSTRUIDO con grid 2 columnas + español\n\n" +
-                "Panel CONTROL ahora tiene:\n" +
-                "  • Botón ENERGÍA full width arriba\n" +
-                "  • 8 botones en grid 2 col x 4 fila:\n" +
-                "      [▶ INICIAR]    [■ DETENER]\n" +
-                "      [Modo]         [V. Llenado]\n" +
-                "      [Calefactor]   [Refrigerador]\n" +
-                "      [B. Producto]  [↻ Reiniciar Lote]\n" +
-                "  • 2 sliders abajo (Setpoint / Caudal)\n\n" +
-                "Entrá a Play y verificá que los botones estén\n" +
-                "en 2 columnas y digan 'INICIAR' (no 'Start').",
+                "Tablero reconstruido.\n\n" +
+                "El panel CONTROL tiene:\n" +
+                "  • el botón ENERGÍA a todo lo ancho, arriba\n" +
+                "  • 8 botones en UNA columna, con el nombre completo:\n" +
+                "      INICIAR · DETENER\n" +
+                "      Modo de operación · Válvula de llenado\n" +
+                "      Calefactor · Refrigerador\n" +
+                "      Bomba de producto · Reiniciar lote\n" +
+                "  • 2 deslizadores abajo (consigna y caudal)\n\n" +
+                "GUARDE LA ESCENA (Ctrl+S): sin eso no hay nada hecho.\n\n" +
+                "Después entre a Play y recorra las siete\n" +
+                "comprobaciones de BLOQUE_D1_BOTONES.md. La que más\n" +
+                "importa: al pulsar, el relleno del botón se aclara.",
                 "OK");
 
-            Debug.Log("<color=lime>[SimDashboard]</color> ✅ Reconstrucción COMPLETA. " +
-                      "Botones en grid 2 col. Entrá a Play y deberías ver 'INICIAR' / 'DETENER'.");
+            Debug.Log("<color=lime>[SimDashboard]</color> Reconstrucción completa: 8 botones " +
+                      "en una columna, borde de estado y relleno que responde a la pulsación. " +
+                      "Guarde la escena con Ctrl+S.");
         }
 
         /// <summary>
@@ -554,6 +602,26 @@ namespace ViroLab.Pasteurizador.EditorTools
 
             Debug.Log($"<color=cyan>[SimDashboard]</color> Al Pulsar Empezar cableado a " +
                       $"{NombreDelGuionDelReto3}.Cumplir({PasoDelReto3AlEmpezar}).", overlay);
+
+            // Y el ancla del mismo guion, por la misma razon que la fila de arriba.
+            //
+            // El tablero de pasos del reto 3 se coloca respecto a _SimDashboard: su
+            // desplazamiento (2,75 / 0,8 / -1) se calculo desde la pantalla del
+            // simulador, no desde el origen del mundo. Regenerar borra _SimDashboard,
+            // de modo que la referencia queda en nulo, y entonces GuionDePasos usa su
+            // propio Transform -que esta en el origen, sin mover- y el panel aparece
+            // centrado a 80 cm del suelo y a varios metros de la pantalla. No da
+            // ningun error: sale, pero en otra parte. Paso ya una vez.
+            if (guion.ancla != canvas)
+            {
+                Undo.RecordObject(guion, "ancla del guion del reto 3");
+                guion.ancla = canvas;
+                EditorUtility.SetDirty(guion);
+                Debug.Log($"<color=cyan>[SimDashboard]</color> Ancla de " +
+                          $"{NombreDelGuionDelReto3} apuntada al tablero. Mire el panel " +
+                          "con el gizmo antes de la sesion: el desplazamiento se eligio " +
+                          "contra la pared del fondo. Ver BLOQUE_B3_GUION_RETO3.md.", guion);
+            }
         }
 
         // ====================================================================
@@ -752,13 +820,34 @@ namespace ViroLab.Pasteurizador.EditorTools
             brt.pivot = new Vector2(0.5f, 0);
             brt.anchoredPosition = new Vector2(0, 55);
             brt.sizeDelta = new Vector2(400, 95);
-            var bimg = btn.GetComponent<Image>();
-            if (bimg != null) bimg.color = new Color(0.16f, 0.55f, 0.30f); // verde
+            // Por el ColorBlock y no por la imagen: tras el bloque D1 la imagen del
+            // objeto es el BORDE, de modo que pintarla dejaba el boton mas grande de
+            // la experiencia -400 x 95, lo primero que ve el estudiante- como un
+            // rectangulo oscuro con un filete verde de 7 mm.
+            btn.colors = BloqueDeColor(new Color(0.16f, 0.55f, 0.30f));
 
             var so = overlay.gameObject.AddComponent<PasteurizerStartOverlay>();
             so.panel = overlay.gameObject;
             so.startButton = btn;
             so.guide = Object.FindObjectOfType<PasteurizerVoiceGuide>();
+        }
+
+        /// Estados de un boton a partir de su color de reposo. La pulsacion tiene
+        /// que verse a tres metros y a traves de la compresion del enlace
+        /// inalambrico, de modo que el salto es grande a proposito: la version
+        /// anterior usaba el ColorBlock de fabrica, cuyo pulsado multiplica por
+        /// 0,78 un relleno ya oscuro y no se distinguia de no pulsar.
+        private static ColorBlock BloqueDeColor(Color reposo)
+        {
+            var c = ColorBlock.defaultColorBlock;
+            c.normalColor      = reposo;
+            c.highlightedColor = Color.Lerp(reposo, Color.white, 0.25f);
+            c.pressedColor     = Color.Lerp(reposo, Color.white, 0.55f);
+            c.selectedColor    = Color.Lerp(reposo, Color.white, 0.25f);
+            c.disabledColor    = Color.Lerp(reposo, Color.black, 0.45f);
+            c.colorMultiplier  = 1f;
+            c.fadeDuration     = 0.05f;
+            return c;
         }
 
         private static Button BuildButton(Transform parent, string name, string text, int fontSize, out TMP_Text labelOut)
@@ -768,16 +857,44 @@ namespace ViroLab.Pasteurizador.EditorTools
             // LayoutElement solo si NO está en un GridLayoutGroup (el grid ignora LE y usa cellSize)
             // Mantenemos preferredHeight para que VerticalLayout (sliders/energyArea) lo respete.
             var le = go.AddComponent<LayoutElement>();
-            le.preferredHeight = 44;
+            le.preferredHeight = 48;
             le.flexibleWidth = 1f;
-            var img = go.GetComponent<Image>();
-            img.color = new Color(0.16f, 0.20f, 0.25f, 1f);
-            var lbl = AddText(go.transform, "Label", text, fontSize, CTextHi, TextAlignmentOptions.Center);
+
+            // La imagen del propio objeto es el BORDE. El Dashboard le escribe el
+            // color de estado (SetBtnColor), y el tinte de pulsacion no la toca.
+            var borde = go.GetComponent<Image>();
+            borde.color = CBtnBorde;
+
+            // El relleno es el targetGraphic: lo que se aclara al pulsar.
+            //
+            // BLANCO, no el color de reposo. El tinte de un Selectable no sustituye
+            // el color de la imagen: se escribe en el CanvasRenderer, que lo
+            // MULTIPLICA por el color del Graphic. Poner el mismo valor en los dos
+            // sitios lo eleva al cuadrado, y 0,16 x 0,16 es practicamente negro.
+            // El color de reposo lo pone el ColorBlock de abajo. Es el patron de
+            // Unity: la imagen de un Button de fabrica tambien viene en blanco.
+            var relleno = AddImage(go.transform, "Relleno", Color.white);
+            Stretch(relleno.rectTransform, new Vector4(GrosorDelBorde, GrosorDelBorde,
+                                                      -GrosorDelBorde, -GrosorDelBorde));
+            relleno.raycastTarget = false;   // el clic lo recoge el borde, que cubre todo
+
+            var btn = go.GetComponent<Button>();
+            btn.transition = Selectable.Transition.ColorTint;
+            btn.targetGraphic = relleno;     // sin esto no hay realimentacion de ninguna clase
+            btn.colors = BloqueDeColor(CBtnRelleno);
+
+            var lbl = AddText(relleno.transform, "Label", text, fontSize, CTextHi, TextAlignmentOptions.Center);
             lbl.fontStyle = FontStyles.Bold;
             lbl.enableWordWrapping = true;
-            Stretch(lbl.rectTransform, new Vector4(4, 2, -4, -2));
+            lbl.raycastTarget = false;
+            // 3 y no 6 a cada lado. El rotulo mas largo que el tablero escribe es
+            // el motivo de la bomba de producto -"Faltan 45 grados C (20 de 65)"-,
+            // que a 18 pt en negrita mide unas 215 unidades. Con 6 quedaban 218
+            // disponibles, y bastaba una cifra mas para partirlo en tres renglones
+            // y desbordar la celda.
+            Stretch(lbl.rectTransform, new Vector4(3, 2, -3, -2));
             labelOut = lbl;
-            return go.GetComponent<Button>();
+            return btn;
         }
 
         private static (Slider, TMP_Text) BuildSlider(Transform parent, string name, string title,

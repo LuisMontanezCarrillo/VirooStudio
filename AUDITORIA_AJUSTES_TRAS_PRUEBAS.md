@@ -3,6 +3,7 @@
 **Proyecto:** PIZCBC292025 · Simulador inmersivo de pasteurización · Sala VIROO
 **Pruebas auditadas:** 29 de septiembre de 2026 · 11 estudiantes de Ingeniería de Alimentos
 **Fecha de la auditoría:** 27 de octubre de 2026
+**Última revisión del estado:** 3 de diciembre de 2026
 **Rama:** `bloque-a-ajustes-legibilidad-audio`
 
 Todo lo que se afirma aquí sobre el estado del proyecto está leído del repositorio,
@@ -13,9 +14,17 @@ recontadas sobre las respuestas, no copiadas de informes anteriores.
 
 ## 1. Veredicto
 
-**De los ocho hallazgos de sala, hay tres resueltos en código, uno resuelto a
-medias y cuatro sin tocar. Ninguno de los resueltos está verificado con las gafas
-puestas.**
+**De los once hallazgos, hay siete resueltos en código, uno resuelto a medias,
+dos sin tocar y uno que no se puede corregir dentro del proyecto. Ninguno de los
+resueltos está verificado con las gafas puestas.**
+
+> **Auditoría de cierre, 3 de diciembre de 2026.** Antes de volver al laboratorio
+> se verificó este documento entero contra el código y contra `Escena 1.unity`.
+> El resultado, con lo que falta y los pasos exactos en el editor, está en
+> **`AUDITORIA_CIERRE_PRE_LAB.md`**. Allí se corrigen seis afirmaciones de este
+> documento y de las guías, y se añaden tres problemas que no estaban en la lista
+> de once —el más grave, dos marcas para cuatro participantes en las reuniones de
+> transición.
 
 Esa última frase es la más importante del documento. Las pruebas del 29 de
 septiembre fallaron precisamente con código que funcionaba en el editor, y una
@@ -23,18 +32,32 @@ auditoría del repositorio no puede sustituir una sesión en la sala.
 
 | | Hallazgos |
 |---|---|
-| ✅ Resuelto en código, pendiente de comprobar en la sala | 3 |
+| ✅ Resuelto en código, pendiente de comprobar en la sala | 7 |
 | 🟡 Resuelto a medias | 1 |
-| ⬜ Sin tocar | 4 |
+| ⬜ Sin tocar | 2 |
 | ⛔ No corregible dentro del proyecto | 1 (añadido por los instrumentos) |
+
+Las once observaciones no son el límite del trabajo pendiente: la auditoría
+encontró cuatro bloqueos que **nadie había anotado** y que no son parte de esta
+lista. Están en el apartado de cierre, y dos de ellos (dos marcas para cuatro
+participantes, y ninguna salida de emergencia que funcione desde el PC del
+moderador) pesan más que cualquiera de las once.
+
+Las cifras son del 3 de diciembre. El diagnóstico de cada nota se conserva tal
+como se escribió el 27 de octubre, con el estado actualizado encima: lo que se
+creía al auditar vale tanto como lo que hay hoy, porque dos de esas premisas
+resultaron falsas y conviene no volver a darlas por ciertas.
 
 ---
 
 ## 2. Lo que se tocó de verdad después de las pruebas
 
-Evidencia: historial de la rama.
+Evidencia: historial de la rama. **Este recuento es del 27 de octubre**; entre
+noviembre y diciembre se trabajaron los bloques B y D, y el historial de la rama
+es el que vale para saber qué se tocó después.
 
-El 29 de septiembre se hicieron las pruebas. Desde esa fecha **solo hay un commit**,
+El 29 de septiembre se hicieron las pruebas. Al cerrar la auditoría, desde esa
+fecha **solo había un commit**,
 más los cambios sin confirmar del árbol de trabajo:
 
 | Fecha | Commit | Qué toca |
@@ -167,7 +190,14 @@ visor de realidad virtual. No es un caso raro: es la mayoría.
 
 ### Nota 5 — «Los participantes se pierden; hacen falta orientaciones visuales»
 
-**Estado: ⬜ sin tocar**
+**Estado: ✅ resuelto en código y cableado**, pendiente de comprobar en la sala.
+`GuionDePasos.cs` es el panel que contesta «¿qué hago ahora?» con la lista de
+pasos de la zona, lo hecho marcado y lo que toca resaltado. Hay tres instancias
+cableadas en `Escena 1.unity` —`Guion_Reto1`, `Guion_Reto2` y `Guion_Reto3`—, una
+por zona del recorrido. El procedimiento está en `BLOQUE_B1_GUION_CABLEADO.md`,
+con los retos 2 y 3 en `BLOQUE_B2_GUION_RETO2.md` y `BLOQUE_B3_GUION_RETO3.md`.
+
+**Diagnóstico original (⬜ sin tocar):**
 
 No hay nada en el repositorio que atienda esto. Lo único que se acerca es el
 cartel de `GuiaDeLaMarca`, que solo aparece durante las transiciones entre retos y
@@ -175,8 +205,8 @@ dice tres cosas: «Ve a la marca del suelo · te faltan X m», «Gira hacia la
 derecha/izquierda» y «Quédate aquí · esperando al resto». Durante el reto, que es
 cuando se pierden, no hay nada.
 
-Esto era el bloque B1 del plan avalado, y sigue pendiente de que usted aporte la
-lista de pasos y qué debe decir cada uno.
+Esto era el bloque B1 del plan avalado, y entonces estaba pendiente de que usted
+aportara la lista de pasos y qué debe decir cada uno.
 
 **Respaldo en el instrumento, y es el más repetido:**
 
@@ -187,7 +217,18 @@ lista de pasos y qué debe decir cada uno.
 
 ### Nota 6 — «No se reconocen los botones de control del pasteurizador 2D»
 
-**Estado: ⬜ sin tocar**
+**Estado: ✅ resuelto en código**, pendiente de regenerar el tablero en la escena
+y de comprobar en la sala. El procedimiento, las causas verificadas y las siete
+comprobaciones en Play están en [BLOQUE_D1_BOTONES.md](BLOQUE_D1_BOTONES.md).
+
+En dos líneas: cada botón tiene ahora un borde que dice el estado y un relleno que
+es el `targetGraphic`, de modo que `SetBtnColor` y el tinte de pulsación dejan de
+pelearse por la misma imagen —antes el tinte existía y se borraba cada
+fotograma—; y el grid pasó a una columna de 238 × 48 para que los rótulos de
+noviembre caben enteros. **Hasta que no se ejecute el menú 13 la escena sigue con
+los botones viejos.**
+
+**Diagnóstico original (⬜ sin tocar):**
 
 `PasteurizerSimDashboard.cs` declara nueve `Button` (energía, arranque, parada,
 modo, llenado, bomba caliente, bomba fría, bomba de leche y reinicio de lote). Son
@@ -198,6 +239,9 @@ No se parte de cero: el tablero ya tiene un indicador de seis pasos
 arranque (`PasteurizerStartOverlay`). Falta el tratamiento visual.
 
 Era el bloque D1.
+
+Lo que la auditoría no vio: el tinte de pulsación **sí estaba configurado** en los
+veinte `Selectable` de la escena. No faltaba; lo borraba el propio tablero.
 
 ### Nota 7 — «Debería haber numeración sobre el modelo 3D»
 
@@ -226,7 +270,25 @@ del diagrama presentado anteriormente»*.
 
 ### Nota 8 — «El tablero no es individual: unas gafas resuelven y las demás ven»
 
-**Estado: ⬜ sin tocar**
+**Estado: ⬜ sin tocar en la escena.** Corrijo aquí lo que escribí antes en esta
+misma fila. El código existe —`EscribirDeQuienEsEsteTablero` compone «Este tablero
+es tuyo · participante N de M» con el puesto que `SesionViroo` calcula igual en
+todos los clientes, y `ConteoDeLotes` sabe llevar cuántos lotes ha terminado el
+grupo—, pero **nada de eso corre hoy**, por dos comprobaciones sobre
+`Escena 1.unity`:
+
+- el componente `PasteurizerSimDashboard` de la escena no tiene serializados
+  `duenoLbl`, `lotesLbl` ni `conteoDeLotes` (cero coincidencias en el archivo);
+  `EscribirDeQuienEsEsteTablero` sale en `if (duenoLbl == null) return;` y la
+  línea nunca se escribe;
+- el GUID de `ConteoDeLotes.cs` (`e581f244f9994adf997ce97f5c22990b`) aparece cero
+  veces en la escena: el componente no está puesto en ningún objeto.
+
+Y además siguen sin existir turnos obligados: nada impide que un solo participante
+lo haga todo. Para dejar esta fila en 🟡 hace falta trabajo en el editor, listado
+en el apartado de cierre.
+
+**Diagnóstico original (⬜ sin tocar):**
 
 No hay ninguna lógica de turnos ni de propiedad sobre el tablero en el
 repositorio. `SesionViroo` expone quién está conectado, el índice del jugador
@@ -272,12 +334,20 @@ sesión que hubo que detener.
 | El simulador es fácil de usar | 5,00 |
 | **Los sonidos me ayudaron a saber en qué estado estaba el proceso** | **4,55** |
 
-**El sonido es el ítem peor valorado, y es el que sigue sin tocarse.**
+**El sonido fue el ítem peor valorado de la prueba.**
 
-El repositorio explica por qué: **no existe ningún AudioMixer en el proyecto**. No
-hay ningún archivo `.mixer`, y los doce `AudioSource` de la escena tienen
-`OutputAudioMixerGroup: {fileID: 0}`, es decir, ninguno. Todo suena al mismo nivel,
-sin buses y sin posibilidad de bajar la planta cuando habla la voz.
+El repositorio explicaba por qué: **el día de la prueba no existía ningún
+AudioMixer en el proyecto**. No había archivo `.mixer`, y los `AudioSource` de la
+escena tenían `OutputAudioMixerGroup: {fileID: 0}`, es decir, ninguno. Todo sonaba
+al mismo nivel, sin buses y sin posibilidad de bajar la planta cuando habla la voz.
+
+> **Estado al 3 de diciembre de 2026.** Ya existe
+> `Assets/Audio/MezcladorPrincipal.mixer` con los tres grupos (Voz, Planta,
+> Interfaz), y `MezcladorDeAudio.cs` los reparte en tiempo de ejecución: el
+> párrafo anterior describe el día de la prueba, no el estado actual. Lo que
+> queda pendiente son los tres `VideoPlayer` en modo Direct de la escena
+> (líneas 14586, 23653 y 59475 de `Escena 1.unity`), que suenan por fuera del
+> mezclador y por fuera del árbitro de voces. Ver el apartado de cierre.
 
 Eso es exactamente lo que describen los estudiantes:
 
@@ -328,11 +398,11 @@ Era el bloque D3, y tampoco está hecho.
 | 2 | Cuestionario con botón lateral | ✅ código | `GatilloComoSelect.cs` reasigna `uiPressInput` |
 | 3 | Transición al reto 3 caótica | ✅ código + cableado | `Reunion_Llegada_Reto3` en la escena |
 | 4 | Reto 3 fuera de la malla | 🟡 parcial | la misma reunión; sin medir con 4 visores |
-| 5 | Los participantes se pierden | ⬜ | nada |
-| 6 | Botones 2D no se reconocen | ⬜ | nada |
+| 5 | Los participantes se pierden | ✅ código + cableado | `GuionDePasos.cs`; `Guion_Reto1/2/3` en la escena |
+| 6 | Botones 2D no se reconocen | ✅ código, falta regenerar | borde + relleno en `BuildButton`; `BLOQUE_D1_BOTONES.md` |
 | 7 | Falta numeración en el 3D | ✅ código + cableado | `GuiaNumericaPasteurizador.cs`; el orden sí estaba, en los títulos |
-| 8 | El tablero es grupal | ⬜ | nada; `SesionViroo` no se usa para turnos |
-| 9 | Sonido, ítem peor valorado (4,55/7) | ⬜ | no existe AudioMixer |
+| 8 | El tablero es grupal | ⬜ | el código está; en la escena no hay `duenoLbl`, `lotesLbl` ni `ConteoDeLotes`, así que no corre |
+| 9 | Sonido, ítem peor valorado (4,55/7) | ✅ código + cableado | `MezcladorPrincipal.mixer`, `MezcladorDeAudio.cs`; falta la sesión de oído (`BLOQUE_B4`) |
 | 10 | Imagen borrosa | ⛔ | fuera del proyecto; mitigable por diseño |
 | 11 | Una molestia intensa sobre once | ⬜ | nada limita la duración |
 
@@ -341,7 +411,7 @@ Era el bloque D3, y tampoco está hecho.
 ## 7. Lo que haría falta para cerrar la auditoría
 
 1. **Una sesión corta en la sala con dos visores**, con la consola visible. Es lo
-   único que convierte los tres ✅ en hechos. Los datos a recoger están en
+   único que convierte los siete ✅ en hechos. Los datos a recoger están en
    `BLOQUE_A_CABLEADO_Y_COMPROBACION.md`, parte 3.
 2. **Decidir el modo estéreo.** Hoy sigue en Single Pass Instanced y la guía de
    VIROO pide Multi-Pass. La recomendación sigue siendo no tocarlo hasta medir;
@@ -350,3 +420,7 @@ Era el bloque D3, y tampoco está hecho.
    participante.
 4. **Decidir el tope de duración de la sesión.**
 5. **Corregir la diapositiva 9** de la presentación.
+6. **Regenerar el tablero 2D** con el menú 13 y recorrer las siete comprobaciones
+   de `BLOQUE_D1_BOTONES.md`. Es lo único de la lista que no necesita la sala.
+7. **Afinar los niveles de audio de oído**, con el casco puesto, siguiendo
+   `BLOQUE_B4_AFINACION_AUDIO.md`. Es lo que mueve el 4,55.

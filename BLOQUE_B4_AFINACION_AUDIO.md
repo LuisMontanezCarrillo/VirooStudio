@@ -141,12 +141,13 @@ encima de la voz es un clic mal puesto.
 ### 5 · El compresor, si la voz todavía cuesta
 
 Es el único ajuste que queda, y está en la ventana del Audio Mixer, en el grupo
-**`Voz`**. Ya está instalado con Threshold −18 dB, Ratio 3, Attack 10 ms, Release
-150 ms y Make up gain +4 dB.
+**`Voz`**. Ya está instalado con Threshold −18 dB, Attack 10 ms, Release 150 ms y
+Make up gain +4 dB. Son los cuatro únicos mandos que tiene: el compresor de Unity
+**no expone Ratio**, así que no lo busque en la ventana.
 
 **Cómo juzgarlo.** Si la voz suena plana, apretada o como si respirara, **suba el
 Threshold** hacia −12. Si sigue costando entenderla sobre la planta, **bájelo**
-hacia −24. Toque solo el Threshold: los otros cuatro valores no hace falta
+hacia −24. Toque solo el Threshold: los otros tres valores no hace falta
 moverlos.
 
 ---
