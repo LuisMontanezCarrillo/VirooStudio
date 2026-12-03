@@ -206,7 +206,15 @@ namespace ViroLab.Pasteurizador.Simulator
             if (!energyOn || !running)   { hint = "Falta pulsar Iniciar."; return; }
             if (!pumpHotOn)              { hint = "Calefactor debe estar ON."; return; }
             if (tankInVol < TANK_MIN_VOL){ hint = $"Nivel < {TANK_MIN_VOL} L. Abrir V. Llenado."; return; }
-            if (tempHeat < T_PUMP_READY) { hint = $"Esperar T calentamiento ≥ {T_PUMP_READY} °C."; return; }
+            // Sin el signo "mayor o igual": LiberationSans SDF no lo trae (250
+            // caracteres, comprobado con HasCharacter), asi que en el tablero
+            // salia un cuadro vacio. Los grados y los acentos si los trae.
+            //
+            // OJO AL REESCRIBIR ESTA PISTA: PasteurizerVoiceGuide.HandleCorrections
+            // elige la locucion correctiva buscando el texto "esperar t
+            // calentamiento" dentro de hint. Si se cambia ese trozo, VO_Sim_E3_
+            // FaltaTemp deja de sonar sin que nada avise.
+            if (tempHeat < T_PUMP_READY) { hint = $"Esperar T calentamiento {T_PUMP_READY} °C o más."; return; }
             pumpMilkOn = true;
             hint = "Bomba de producto activa. Esperando criterio de pasteurización...";
         }

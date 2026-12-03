@@ -452,15 +452,23 @@ namespace ViroLab.Pasteurizador.Simulator
             // Los rotulos de estos tres son fijos: el builder los escribe una vez
             // y RefreshButtons no los toca, asi que se ponen aqui.
             //
-            // SIN SIMBOLOS DELANTE. Llevaban un triangulo de reproduccion y una
-            // flecha circular, y LiberationSans SDF no tiene ninguno de los dos:
-            // TextMesh Pro los sustituia por un cuadro vacio, de modo que el
-            // estudiante leia "2. [] Iniciar" y "[] Reiniciar lote". Un cuadro
-            // vacio delante del texto no ayuda a reconocer el boton, que es
-            // justamente el hallazgo 6 de la auditoria. El cuadrado de Detener si
-            // existe en la fuente y se queda.
+            // SIN SIMBOLOS DELANTE, LOS TRES. Llevaban un triangulo de
+            // reproduccion, una flecha circular y un cuadrado negro, y
+            // LiberationSans SDF no tiene NINGUNO de los tres: TextMesh Pro los
+            // sustituia por un cuadro vacio, de modo que el estudiante leia
+            // "2. [] Iniciar" y "[] Reiniciar lote". Un cuadro vacio delante del
+            // texto no ayuda a reconocer el boton, que es justamente el hallazgo
+            // 6 de la auditoria.
+            //
+            // El cuadrado de Detener se quedo en noviembre porque aqui decia que
+            // esa fuente si lo tenia. No lo tiene: al regenerar el tablero el 3
+            // de diciembre, TextMesh Pro horneo U+25A0 en
+            // "LiberationSans SDF - Fallback", que es lo que hace exactamente
+            // cuando la fuente principal no trae un caracter. Esa atlas dinamica
+            // no es sitio donde apoyarse para un rotulo fijo, y menos en un
+            // build. Fuera, como los otros dos.
             PonerTexto(startBtn,      "2. Iniciar");
-            PonerTexto(stopBtn,       "■ Detener");
+            PonerTexto(stopBtn,       "Detener");
             PonerTexto(resetBatchBtn, "Reiniciar lote");
         }
 
