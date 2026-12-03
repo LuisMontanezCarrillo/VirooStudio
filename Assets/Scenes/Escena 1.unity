@@ -7688,7 +7688,7 @@ MonoBehaviour:
   - {fileID: 1767886822}
   - {fileID: 776245836}
   radio: 0.8
-  mirarHacia: {fileID: 0}
+  mirarHacia: {fileID: 97840083}
   toleranciaDeGiro: 35
   esperarAQueTermine: {fileID: 340130474}
   esperaAdicional: 0
@@ -17661,7 +17661,7 @@ Transform:
   m_GameObject: {fileID: 620070936}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.80966663, y: 0, z: -1.1610674}
+  m_LocalPosition: {x: 0.5763332, y: 0, z: -1.1610674}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -32604,9 +32604,9 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5000025
-  m_Height: 0.647782
-  m_Direction: 1
+  m_Radius: 0.32389125
+  m_Height: 1.0000052
+  m_Direction: 2
   m_Center: {x: -0.00001086295, y: 0.000007987021, z: -0.000010341405}
 --- !u!1 &1140396261
 GameObject:
@@ -43684,7 +43684,7 @@ Transform:
   m_GameObject: {fileID: 1554078733}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.81, y: 0, z: 0}
+  m_LocalPosition: {x: 0.5766666, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
