@@ -164,6 +164,23 @@ bueno.
 
 ## 5. Lo que hay que hacer en el editor, con pasos exactos
 
+> **Al día 4 de diciembre, de este apartado ya no queda nada abierto salvo 5.5,
+> que es decisión suya.** Cuando se escribió, yo no podía tocar el editor. Con
+> `com.unity.pipeline` sí puedo, así que 5.1, 5.2, 5.3 y 5.4 están hechos y
+> **verificados leyendo la escena, no el documento**:
+>
+> | | estado comprobado el 4 de diciembre |
+> |---|---|
+> | 5.1 marcas | `Avance_Reto1`, `Avance_Reto2` y `Reunion_Llegada_Reto3`, **4 marcas cada una** |
+> | 5.2 tablero | regenerado; los **10 botones** se aclaran al pulsar (luma normal 0,204 → pulsada 0,642), `ColorTint` y `targetGraphic` en todos |
+> | 5.3 contador | `Root/ConteoDeLotes` con `ConteoDeLotes` + `UnityEventAction`; `duenoLbl`, `lotesLbl` y `conteoDeLotes` asignados |
+> | 5.4 Missing Prefab | **cero** componentes perdidos en toda la escena |
+>
+> Y un barrido de **todos** los `UnityEvent` de la escena: ninguna llamada con
+> destino nulo ni método vacío.
+>
+> Lo de abajo se conserva como registro de lo que había que hacer.
+
 Nada de esto lo puedo hacer yo: son cambios en `Escena 1.unity` y en sus
 componentes.
 
@@ -280,17 +297,25 @@ automáticamente.
 
 🔶 **Revisar antes de ir al laboratorio**, y en este orden:
 
-1. Las cuatro marcas (5.1). **Esto no es opcional:** es el único punto con riesgo
-   físico, y con cuatro visores aparece a la primera.
-2. El menú 13 y las siete comprobaciones en Play (5.2), que además arregla el
-   ancla del reto 3.
-3. El contador de lotes (5.3), si quiere cerrar la fila 8.
-4. Los `Missing Prefab` (5.4).
-5. Las decisiones del apartado 6.
+~~1. Las cuatro marcas (5.1).~~ **Hecho.** Cuatro en cada una de las tres
+   reuniones.
+~~2. El menú 13 y las siete comprobaciones en Play (5.2).~~ **Tablero
+   regenerado**, y la comprobación 2, la que más importaba, verificada desde
+   aquí: los 10 botones se aclaran al pulsar. Las otras seis son de mirar.
+~~3. El contador de lotes (5.3).~~ **Hecho y cableado.**
+~~4. Los `Missing Prefab` (5.4).~~ **Cero componentes perdidos en la escena.**
+5. Las decisiones del apartado 6, que **siguen abiertas** y son de observar en la
+   sala, no de corregir antes: los tres vídeos en Direct, el gatillo
+   (observación 2) y la duración total (observación 11).
+
+**Lo que queda abierto a 4 de diciembre** no son ajustes, son tres decisiones
+suyas del apartado 6 y una guía desactualizada:
+`Assets/Scripts/Multiusuario/CABLEADO.md` dice que el `Después del salto` de
+`Avance_Reto1` «quedará con cinco entradas» y tiene **ocho**. Es una guía de
+construir desde cero, como lo era la Parte 2 del bloque A; reescribirla es
+decisión suya.
 
 Lo demás ya está en el código, pero **nada está verificado hasta que se compruebe
 con las gafas puestas**: el defecto original del bloque A consistía precisamente
 en verse bien en el editor y no verse en el visor. Esa frase sigue siendo la más
-importante de toda la auditoría.
-
-El commit sigue en espera, como pidió.
+importante de toda la auditoría, y lo verificado desde el editor no la deroga.
