@@ -258,17 +258,21 @@ automáticamente.
    (se agachan cuando habla la guía), pero cambia su volumen relativo, que usted ya
    había ajustado a oído. Si prefiere no tocar lo que ya sonaba bien, se quedan en
    Direct y lo anotamos como decisión, no como pendiente.
-2. **El tope absoluto de espera** (3.2). Hoy depende de que el moderador pulse
-   Ctrl+Shift+F. Se puede añadir un tope que avance pasados, digamos, 120 s sin
-   ningún anuncio. Es código: lo hago yo si lo quiere.
-3. **La Parte 2 de `BLOQUE_A`.** ¿La reescribo como «comprobar que existe» o la
-   retiro entera? No la he tocado porque las dos opciones son razonables y la
-   decisión es suya.
+2. ~~**El tope absoluto de espera** (3.2).~~ **Resuelto el 4 de diciembre.**
+   Decidió aviso a los 120 s y avance a los 300 s, con los dos umbrales en
+   `AvanceEnGrupo`. Implementado, compilado, cableado en `Escena 1` y comprobado
+   en modo Play: el reto 1 se arma al empezar, el reto 2 lo arma el salto del
+   reto 1, y disparando `DespuesDelSalto` la red del reto 2 pasa de desarmada a
+   armada. Ya no depende solo de Ctrl+Shift+F.
+3. ~~**La Parte 2 de `BLOQUE_A`.**~~ **Resuelto el 3 de diciembre.** Reescrita
+   como comprobación, conservando todos los valores y con un aviso al principio
+   de que no hay que crear nada.
 4. **La observación 2** (el gatillo). La reasignación de `uiPressInput` no hace
    nada porque ya estaba puesta. Conviene probar el gatillo en la sala **antes** de
    tocar nada más: puede que el defecto fuera otro.
-5. **La observación 11** (duración). Nada limita hoy la sesión. Es diseño de la
-   práctica, no código.
+5. **La observación 11** (duración). Nada limita hoy la duración **total** de la
+   sesión; la red del punto 2 solo cubre el caso de que nadie termine un reto. El
+   límite de la práctica completa es diseño, no código.
 
 ---
 

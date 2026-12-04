@@ -190,6 +190,8 @@ mitad de sesión no es el momento de descubrir que el atajo no llega.
 - [ ] **4.1 Ctrl+Shift+F** (avance forzado) desatasca al grupo.
 - [ ] **4.2 Ctrl+Shift+G** (reunión forzada) da la reunión por buena.
 - [ ] **4.3 Ctrl+Shift+R** (reinicio para la tanda siguiente) pide confirmación.
+- [ ] **4.4 El aviso automático de atasco** sale en la consola del PC a los
+      **120 segundos** sin que nadie haya anunciado. No mueve a nadie: solo avisa.
 
 **Aviso importante, verificado en el código:** `MandoDelModerador.Update()` sale
 inmediatamente si no hay teclado (`Keyboard.current == null`, con el comentario
@@ -198,10 +200,29 @@ solo funcionan desde el cliente de escritorio del moderador**, nunca desde un
 visor. Quien modere tiene que estar en el PC con el teclado a mano durante toda
 la sesión.
 
-Esto es hoy la única red contra el riesgo abierto: si **ninguno** de los cuatro
-termina un reto, el contador de espera de `AvanceEnGrupo` no arranca siquiera
-(cuenta desde el primer anuncio, y sin anuncios se queda en −1), y el grupo
-espera indefinidamente. El avance forzado es lo que lo rompe.
+**Esto ya no es la única red.** Hasta el 3 de diciembre lo era: si **ninguno** de
+los cuatro terminaba un reto, el contador de espera de `AvanceEnGrupo` no
+arrancaba siquiera (cuenta desde el primer anuncio, y sin anuncios se queda
+en −1), y el grupo esperaba indefinidamente. Desde el 4 de diciembre hay además
+una red automática, cableada y comprobada en modo Play:
+
+| | Umbral | Qué hace |
+|---|---|---|
+| `avisoDeAtasco` | **120 s** sin un solo anuncio | aviso en la consola. No mueve a nadie. |
+| `esperaAbsoluta` | **300 s** sin un solo anuncio | el grupo avanza solo. |
+
+Los dos relojes cuentan **solo mientras no haya ningún anuncio**: en cuanto
+alguien termina, manda el `esperaMaxima` de 45 s de siempre, así que los dos
+mecanismos no se pisan. La red del reto 1 se arma al empezar la escena
+(`armarAlEmpezar`); la del reto 2 la arma el salto del reto 1, y no un reloj
+propio, porque los dos objetos de avance están activos desde que carga la
+escena y un reloj propio habría hecho vencer el tope del reto 2 durante el
+reto 1.
+
+Así que el atajo del moderador sigue siendo útil —desatasca **al momento**, sin
+esperar los cinco minutos—, pero ya no es lo único que rompe el bloqueo. Si la
+red salta en la sala, apunte a qué hora y en qué reto: significa que los cuatro
+se quedaron mirando algo que no entendieron.
 
 ---
 
@@ -222,7 +243,9 @@ No hay que decidirlas antes. Hay que **observarlas** y apuntar.
       ajustado a oído. Por eso no se ha tocado.
 
 - [ ] **5.2 Cuánto dura la sesión de verdad.** Nada limita hoy la duración
-      (observación 11). Cronometre una tanda completa de cuatro y apunte dónde se
+      **total** (observación 11): la red del punto 4 cubre solo el caso de que
+      nadie termine, no una tanda lenta en la que los cuatro van avanzando.
+      Cronometre una tanda completa de cuatro y apunte dónde se
       va el tiempo. Es diseño de la práctica, no código: con el dato real se
       decide si hace falta un límite y de cuánto.
 
