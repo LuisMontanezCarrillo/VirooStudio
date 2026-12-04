@@ -206,9 +206,15 @@ namespace ViroLab.Pasteurizador.Simulator
             if (!energyOn || !running)   { hint = "Falta pulsar Iniciar."; return; }
             if (!pumpHotOn)              { hint = "Calefactor debe estar ON."; return; }
             if (tankInVol < TANK_MIN_VOL){ hint = $"Nivel < {TANK_MIN_VOL} L. Abrir V. Llenado."; return; }
-            // Sin el signo "mayor o igual": LiberationSans SDF no lo trae (250
-            // caracteres, comprobado con HasCharacter), asi que en el tablero
-            // salia un cuadro vacio. Los grados y los acentos si los trae.
+            // Sin el signo "mayor o igual". El atlas de LiberationSans SDF no
+            // lo trae: es estatico, 250 caracteres, comprobado con HasCharacter.
+            //
+            // CORRECCION DEL 4 DE DICIEMBRE: aqui se dijo que por eso salia un
+            // cuadro vacio en el tablero. No sale. Lo sirve el fallback dinamico
+            // "LiberationSans SDF - Fallback", que se alimenta del mismo
+            // LiberationSans.ttf, y ese TTF si trae U+2265. "o mas" se queda
+            // porque se lee mejor de lejos y con el casco puesto, no porque el
+            // signo no se dibujara.
             //
             // OJO AL REESCRIBIR ESTA PISTA: PasteurizerVoiceGuide.HandleCorrections
             // elige la locucion correctiva buscando el texto "esperar t

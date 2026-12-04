@@ -453,20 +453,26 @@ namespace ViroLab.Pasteurizador.Simulator
             // y RefreshButtons no los toca, asi que se ponen aqui.
             //
             // SIN SIMBOLOS DELANTE, LOS TRES. Llevaban un triangulo de
-            // reproduccion, una flecha circular y un cuadrado negro, y
-            // LiberationSans SDF no tiene NINGUNO de los tres: TextMesh Pro los
-            // sustituia por un cuadro vacio, de modo que el estudiante leia
-            // "2. [] Iniciar" y "[] Reiniciar lote". Un cuadro vacio delante del
-            // texto no ayuda a reconocer el boton, que es justamente el hallazgo
-            // 6 de la auditoria.
+            // reproduccion, una flecha circular y un cuadrado negro, y el atlas
+            // de LiberationSans SDF no trae ninguno de los tres: es estatico y
+            // tiene 250 caracteres, comprobado con HasCharacter. Al regenerar el
+            // tablero el 3 de diciembre, TextMesh Pro horneo U+25A0 en
+            // "LiberationSans SDF - Fallback", que es exactamente lo que hace
+            // cuando el atlas principal no trae un caracter.
             //
-            // El cuadrado de Detener se quedo en noviembre porque aqui decia que
-            // esa fuente si lo tenia. No lo tiene: al regenerar el tablero el 3
-            // de diciembre, TextMesh Pro horneo U+25A0 en
-            // "LiberationSans SDF - Fallback", que es lo que hace exactamente
-            // cuando la fuente principal no trae un caracter. Esa atlas dinamica
-            // no es sitio donde apoyarse para un rotulo fijo, y menos en un
-            // build. Fuera, como los otros dos.
+            // CORRECCION DEL 4 DE DICIEMBRE: aqui se dijo que por eso salia un
+            // cuadro vacio y que el estudiante leia "2. [] Iniciar". Eso NO es
+            // lo que pasa. LiberationSans SDF tiene ese fallback dinamico en su
+            // lista, el fallback se alimenta de "Assets/TextMesh Pro/Fonts/
+            // LiberationSans.ttf", y ese TTF si trae los tres signos
+            // (comprobado con Font.HasCharacter sobre U+25A0, U+2265 y U+2192).
+            // O sea que se dibujaban, y de la misma tipografia. El sintoma era
+            // la atlas creciendo, no un cuadro.
+            //
+            // Se quedan fuera igual, pero por el motivo bueno: un simbolo
+            // delante no ayuda a reconocer el boton, que es el hallazgo 6 de la
+            // auditoria, y un rotulo fijo no gana nada dependiendo de una atlas
+            // que se rellena en ejecucion.
             PonerTexto(startBtn,      "2. Iniciar");
             PonerTexto(stopBtn,       "Detener");
             PonerTexto(resetBatchBtn, "Reiniciar lote");

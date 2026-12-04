@@ -140,16 +140,24 @@ Por orden de riesgo.
 
 Verificadas en el editor, no en el casco.
 
-- [ ] **3.1 Ningún cuadro vacío en los rótulos.** La fuente del proyecto
-      (`LiberationSans SDF`, 250 caracteres) no trae tres símbolos que el código
-      escribía. Mire dos sitios concretos:
+- [ ] **3.1 Los rótulos sin símbolo delante se leen bien.** Mire dos sitios:
       - el botón de parada dice **«Detener»**, sin cuadrado negro delante;
       - la pista de temperatura dice **«Esperar T calentamiento 65 °C o más.»**,
         sin el signo de «mayor o igual».
 
-      Los acentos, la `ñ`, los grados y `¿ ¡ « »` **sí** están en la fuente y
-      tienen que verse bien. Si aparece un cuadro vacío en cualquier otro rótulo,
-      apunte **el texto exacto**: es un carácter más que falta.
+      **Corregido el 4 de diciembre lo que decía aquí antes.** Se dijo que esos
+      símbolos salían como un cuadro vacío porque la fuente no los trae. No es
+      así: el atlas de `LiberationSans SDF` es estático y no los trae, pero esa
+      fuente tiene un *fallback* dinámico que se alimenta del mismo
+      `LiberationSans.ttf`, y ese TTF sí trae `■`, `≥` y `→`. Se dibujaban. Los
+      cambios se quedan porque el texto se lee mejor así, no por un fallo de
+      dibujo.
+
+      Esto importa para otra cosa: **el cuestionario del reto 2 sigue usando `≥`**
+      («≥15 s a ≥72 °C», preguntas 3 y 4). Se verá bien, pero mírelo en el casco
+      y apunte si el signo se distingue a la distancia a la que se lee el panel.
+      Si aparece un cuadro vacío en cualquier rótulo, apunte **el texto exacto**:
+      sería un carácter que no está ni en el atlas ni en el TTF.
 
 - [ ] **3.2 La locución correctiva de temperatura suena.** Pulse la bomba de
       producto con el calefactor en marcha pero frío: tiene que sonar
