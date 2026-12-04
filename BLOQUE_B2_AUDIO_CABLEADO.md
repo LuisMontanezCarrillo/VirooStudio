@@ -6,6 +6,20 @@ y cuatro comentarios de los estudiantes.
 > *«Mucho ruido de las máquinas, y poco sonido de la explicación»*
 > *«Bajo volumen»* · *«No se escuchó muy bien»* · *«Falta más realismo en el tema de los sonidos»*
 
+> # ⚠️ ESTO YA ESTÁ MONTADO — NO LO CONSTRUYA OTRA VEZ
+>
+> **Comprobado el 4 de diciembre de 2026 leyendo `Assets/Scenes/Escena 1.unity`.** `Root/Mezclador_Audio` existe, con el componente puesto y los cuatro campos apuntando a `MezcladorPrincipal` y a sus grupos `Voz`, `Planta` e `Interfaz`. Los once valores de la tabla del paso 5 —niveles +2 / −6 / −3, agache 9, bajada 0,15, subida 0,70, rastreos 2, `log` marcado— son exactamente los que hay en el YAML.
+>
+> Esta guía se escribió en noviembre, antes de poder abrir el editor, y por
+> eso está redactada en imperativo: «cree el objeto», « añada el
+> componente», «escriba el número». **Si sigue esos pasos al pie de la
+> letra duplicará objetos y romperá el circuito.** Léala como lista de
+> verificación: cada valor que pide es el valor que hay, y si encuentra
+> otro, es que alguien lo cambió.
+>
+> El mismo aviso vale para `Assets/Scripts/Multiusuario/CABLEADO.md`, que
+> el 4 de diciembre se reescribió entera por este motivo.
+
 ---
 
 ## Parte 0 · Qué encontré al abrir el audio del proyecto

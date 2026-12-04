@@ -8,6 +8,20 @@ Todos los datos de este documento salen de inspeccionar el repositorio, no de
 ningún documento de planeación. Donde aparece una medida, está calculada con los
 valores que hay hoy en `Assets/Scenes/Escena 1.unity` y en los scripts.
 
+> # ⚠️ ESTO YA ESTÁ MONTADO — NO LO CONSTRUYA OTRA VEZ
+>
+> **Comprobado el 4 de diciembre de 2026 leyendo `Assets/Scenes/Escena 1.unity`.** `Root/Guion_Reto3` existe, con el componente `GuionDePasos`, su título `SIMULADOR HTST`, los tres pasos escritos y `Cumplir Marca Los Anteriores` marcado.
+>
+> Esta guía se escribió en noviembre, antes de poder abrir el editor, y por
+> eso está redactada en imperativo: «cree el objeto», « añada el
+> componente», «escriba el número». **Si sigue esos pasos al pie de la
+> letra duplicará objetos y romperá el circuito.** Léala como lista de
+> verificación: cada valor que pide es el valor que hay, y si encuentra
+> otro, es que alguien lo cambió.
+>
+> El mismo aviso vale para `Assets/Scripts/Multiusuario/CABLEADO.md`, que
+> el 4 de diciembre se reescribió entera por este motivo.
+
 ---
 
 ## Por qué el reto 3 lleva tres pasos y no seis
@@ -17,7 +31,7 @@ tablero trae una fila `SECUENCIA` con seis puntos y seis rótulos —`Start`,
 `Llenado`, `Calefactor`, `Refrig.`, `B.Prod.`, `Válido`— que se repintan en cada
 fotograma leyendo el estado real del motor, con tres estados: apagado, en curso
 y hecho. Está en `RefreshSteps()`, en
-`Assets/Scripts/Pasteurizador/Simulator/PasteurizerSimDashboard.cs:865`.
+`Assets/Scripts/Pasteurizador/Simulator/PasteurizerSimDashboard.cs:986`.
 
 Además los botones de control están numerados del 1 al 6 en el orden real del
 procedimiento (`OrdenarYNumerarBotones()`, línea 404), la barra inferior dice
@@ -32,7 +46,7 @@ Lo que nadie registraba es el avance **grueso** del reto: si el estudiante vio e
 video del procedimiento, si arrancó el simulador y si llegó a cerrar un lote. De
 hecho `CloseBatch()` era privado y lo único que hacía al cerrar el lote era
 escribir el resultado en la barra de avisos
-(`PasteurizerSimEngine.cs:228`). Eso son los tres pasos de este tablero.
+(`PasteurizerSimEngine.cs:283` y `:295`). Eso son los tres pasos de este tablero.
 
 | N.º | Paso | Se marca en |
 |---|---|---|

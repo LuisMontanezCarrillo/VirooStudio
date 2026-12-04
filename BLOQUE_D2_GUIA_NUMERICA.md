@@ -120,9 +120,11 @@ pierde al rehacer la escena, porque un campo vacío se lee como un olvido.
 | `Dibujar Por Encima` | **marcada** | se ve aunque la pieza quede detrás de otra |
 | `Giro Suavizado` | **6** | en 0 gira al instante y da tirón |
 
-`Negrita` y `Grosor Del Contorno` no aparecen en el YAML de la escena porque se
-añadieron después del último guardado; toman el valor del código, que es el de
-la tabla. Los tres campos de aspecto se aplican **en vivo durante Play**, con
+Los siete valores de arriba están en el YAML de la escena, `negrita: 1` y
+`grosorDelContorno: 0.32` incluidos. *(Esto corrige una nota anterior de este
+mismo documento, que decía que esos dos no aparecían en el YAML por haberse
+añadido después del último guardado. Sí aparecen —comprobado el 4 de diciembre
+de 2026— y con el valor de la tabla.)* Los tres campos de aspecto se aplican **en vivo durante Play**, con
 guarda de cambio para no escribir en el material sesenta veces por segundo, de
 modo que se pueden afinar mirando.
 
@@ -193,7 +195,7 @@ Señal de acierto: aparece la casilla numérica.
 
 Escriba **`1`**. No es el valor por omisión, que es 0, así que hay que
 cambiarlo. Es el segundo de los cuatro pasos del tablero del reto 2, el que dice
-`Recorre el pasteurizador y consulta sus partes`, y el recorrido completo es
+`Recorre el pasteurizador 3D y consulta sus partes`, y el recorrido completo es
 justo lo que lo cumple.
 
 ### ⑦ Cómo queda
@@ -285,8 +287,9 @@ y al arrancar se barren los que hayan sobrevivido a una corrida anterior.
 El paso que pide recorrer el pasteurizador tuvo antes otro criterio. El
 `PasteurizerHoverHandler` trae su propio aviso, `Al Explorar Lo Suficiente`, que
 se dispara al fijar la parte número `Partes Para Dar Por Explorado`, **tres** por
-omisión, y `BLOQUE_B2_GUION_RETO2.md` lo lista en su tabla resumen como la fila
-que marca el paso 1.
+omisión, y así se cableaba el paso 1 en la primera redacción de
+`BLOQUE_B2_GUION_RETO2.md`. Esa guía ya lleva la fila **tachada** en su tabla
+resumen, y desde el 4 de diciembre también lleva el aviso en su paso a paso.
 
 Esa fila **ya no está activa**. En la escena, la modificación del prefab deja
 `AlExplorarLoSuficiente.m_PersistentCalls.m_Calls.Array.size` en **0**; las

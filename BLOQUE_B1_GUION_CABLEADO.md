@@ -3,8 +3,22 @@
 Guía de cableado del componente `GuionDePasos`, para el reto 1 en la zona de
 alistamiento.
 
-**Reparto:** el componente ya está escrito y compila. Lo que queda es Inspector,
-y es suyo. Son seis pasos y unos quince minutos.
+> # ⚠️ ESTO YA ESTÁ MONTADO — NO LO CONSTRUYA OTRA VEZ
+>
+> **Comprobado el 4 de diciembre de 2026 leyendo `Assets/Scenes/Escena 1.unity`.** `Root/Guion_Reto1` existe, con el componente `GuionDePasos`, su título `ZONA DE ALISTAMIENTO`, los cinco pasos escritos y `Cumplir Marca Los Anteriores` marcado. Los cinco disparadores están cableados, el de las gafas incluido, que se terminó el 4 de diciembre.
+>
+> Esta guía se escribió en noviembre, antes de poder abrir el editor, y por
+> eso está redactada en imperativo: «cree el objeto», « añada el
+> componente», «escriba el número». **Si sigue esos pasos al pie de la
+> letra duplicará objetos y romperá el circuito.** Léala como lista de
+> verificación: cada valor que pide es el valor que hay, y si encuentra
+> otro, es que alguien lo cambió.
+>
+> El mismo aviso vale para `Assets/Scripts/Multiusuario/CABLEADO.md`, que
+> el 4 de diciembre se reescribió entera por este motivo.
+
+**Reparto, tal y como se repartió en noviembre:** el componente ya estaba escrito
+y compilaba, y lo que quedaba era Inspector. Eso ya se hizo.
 
 ---
 
@@ -23,15 +37,48 @@ Una locución es un mensaje que se emite. Una lista es un mensaje que se queda.
 
 ### 0.1 Las gafas RV — comprobado, se ven
 
-El objeto **`Logo Simulador VR`** apunta a un prefab que **no existe en el
+> ### ⚠️ CORRECCIÓN DEL 4 DE DICIEMBRE: `Logo Simulador VR` ya no existe
+>
+> Los dos objetos `Logo Simulador VR (Missing Prefab…)` **se borraron de la
+> escena el 3 de diciembre**, en el commit `12cb397`. El GUID
+> `f599cdf4f1433fa4a8c2135edd24a7b3` no aparece ni una vez en
+> `Assets/Scenes/Escena 1.unity`, y el nombre tampoco. Todo lo que este paso 0.1
+> y el paso ① de más abajo dicen sobre «distinguir cuál de los dos es el
+> bueno» describe una escena que ya no existe: **en la Hierarchy no sale ninguno
+> de los dos.**
+>
+> El commit que los borró dijo que no dibujaban nada y que *«solo aportaban un
+> collider invisible»*. Lo primero es cierto; lo segundo se quedó corto, porque
+> ese collider invisible era **lo único que el rayo del mando podía golpear al
+> apuntar a las gafas**, y con él se fue también el `XR Simple Interactable`.
+> Esa es la causa del fallo que apareció el 4 de diciembre: clicar las gafas no
+> hacía nada, ni voz ni tablero. No se había roto un cable; es que no quedaba
+> nada que golpear.
+>
+> **Ya está arreglado y no hay que hacer nada.** El 4 de diciembre se le pusieron
+> a **`Root / Planta_Piloto / Logo proyecto 3D`** —el padre, el que sí tiene la
+> geometría— un `BoxCollider` propio (centro `0 · 0 · 0`, tamaño
+> `0.01 · 0.02 · 0.02`, copiado de su gemelo `(Esc2)`) y un `XRSimpleInteractable`,
+> con `Select Entered` en cuatro filas: `Canvas.SetActive(true)`,
+> `VozOff2.Play()`, `Guion_Reto1.Cumplir(1)` y `puntodomanda.SetActive(false)`.
+> Comprobado en Play.
+>
+> Así que **el objeto a mirar es `Logo proyecto 3D`, no `Logo Simulador VR`**, y
+> la fila del paso 1 ya está puesta. Donde el resto de este documento diga
+> `Logo Simulador VR`, lea `Logo proyecto 3D`.
+
+Lo que sigue es la redacción de noviembre, que se conserva por el razonamiento.
+
+El objeto **`Logo Simulador VR`** apuntaba a un prefab que **no existía en el
 proyecto** (`f599cdf4f1433fa4a8c2135edd24a7b3`). Lo encontré al mapear la
 escena y temí que el paso 2 pidiera acercarse a algo invisible.
 
-**No es el caso.** Las gafas se ven: la geometría la pone el prefab padre
+**No era el caso.** Las gafas se ven: la geometría la pone el prefab padre
 `Logo proyecto 3D`, que es un FBX que sí está en el proyecto
 (`Assets/3D Laboratory Environment with Appratus/Tripo-Meshy/Meshy Logo 3D/`).
-El prefab que falta solo aportaba el objeto hijo que lleva el collider y el
-interactable, y esos dos sobrevivieron serializados en la escena.
+El prefab que faltaba solo aportaba el objeto hijo que lleva el collider y el
+interactable, y esos dos sobrevivían serializados en la escena —hasta que se
+borraron.
 
 Queda como deuda menor, no como bloqueo: la escena arrastra una referencia rota
 que Unity avisa en cada apertura.
@@ -309,7 +356,7 @@ en que los escribió en el panel:
 | N.º | Texto del paso, tal como está en `Guion_Reto1` | Objeto que lo cumple |
 |---|---|---|
 | 0 | Acércate a la pantalla y reproduce el video | `Youtube Logo` — **ya hecho** |
-| 1 | Acércate a las gafas RV y haz clic | `Logo Simulador VR` |
+| 1 | Acércate a las gafas RV y haz clic | `Logo proyecto 3D` — **ya hecho (4 dic)** |
 | 2 | Guarda tus objetos personales | `locker room (3)` |
 | 3 | Equipa tu dotación de bioseguridad | `Maniqui` |
 | 4 | Realiza la higienización de manos y botas | `Lavamanos` |
@@ -319,7 +366,11 @@ en que los escribió en el panel:
 
 ---
 
-#### N.º 1 · `Logo Simulador VR` → número **1**
+#### N.º 1 · ~~`Logo Simulador VR`~~ → `Logo proyecto 3D` — número **1**, YA CABLEADO
+
+> El objeto de este apartado se borró el 3 de diciembre y la fila se rehizo el 4
+> sobre `Logo proyecto 3D`. Vea el aviso del paso 0.1. Lo de abajo no se puede
+> seguir: en la lupa no saldrá ningún `Logo Simulador`.
 
 ##### ① Encontrar el objeto
 
@@ -686,7 +737,7 @@ Si prefiere trabajar con una sola vista, esto es todo lo que cambia:
 
 | N.º | Objeto | Componente | Lista | Entradas antes → después | Menú ⑥ | Número |
 |---|---|---|---|---|---|---|
-| 1 | `Logo Simulador VR` (el de casilla marcada) | XR Simple Interactable | `Select Entered` | 2 → 3 | partido, use `Static Parameters` | **1** |
+| 1 | `Logo proyecto 3D` (los `Logo Simulador VR` se borraron el 3 dic) | XR Simple Interactable **añadido el 4 dic** | `Select Entered` | 0 → 4 | partido, use `Static Parameters` | **1** |
 | 2 | `locker room (3)` | XR Simple Interactable | `Select Entered` | 4 → 5 | partido, use `Static Parameters` | **2** |
 | 3 | `Maniqui` | **Validador Secuencia** | **`Al Tener Exito`** | 4 → 5 | sin partir | **3** |
 | 4 | `Lavamanos` | **Validador Secuencia** | **`Al Tener Exito`** | 5 → 6 | sin partir | **4** |
@@ -702,7 +753,7 @@ barata que tiene y le ahorra el reproceso.
 | | Objeto | Componente | Lista | N.º | Entradas antes → después |
 |---|---|---|---|---|---|
 | ☐ | `Youtube Logo` | XR Simple Interactable | Select Entered | **0** | 1 → 2 |
-| ☐ | `Logo Simulador VR` (el marcado) | XR Simple Interactable | Select Entered | **1** | 2 → 3 |
+| ☑ | `Logo proyecto 3D` | XR Simple Interactable | Select Entered | **1** | 0 → 4 — **hecho** |
 | ☐ | `locker room (3)` | XR Simple Interactable | Select Entered | **2** | 4 → 5 |
 | ☐ | `Maniqui` | **Validador Secuencia** | **Al Tener Exito** | **3** | 4 → 5 |
 | ☐ | `Lavamanos` | **Validador Secuencia** | **Al Tener Exito** | **4** | 5 → 6 |
@@ -754,7 +805,7 @@ argumento: no es `Cumplir`.
 
 **Por qué en esa lista y no en `Despues Del Salto`.** `Al Quedar En Espera` se
 dispara en el cliente de quien acaba de terminar, mientras espera a los demás
-(`AvanceEnGrupo.cs:195`): el estudiante sigue de pie en la zona de alistamiento,
+(`AvanceEnGrupo.cs:244`): el estudiante sigue de pie en la zona de alistamiento,
 con el tablero delante. `Antes Del Salto` ya lleva `OscurecerAhora`, el fundido a
 negro, de modo que cualquier cosa posterior se vería con la pantalla apagada y
 `Despues Del Salto` ocurre cuando el estudiante ya está en la planta piloto, de

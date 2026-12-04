@@ -154,9 +154,15 @@ está.
 
 ### 3.4 🟡 Dos `Missing Prefab` y tres vídeos fuera del mezclador
 
-- Dos objetos `Logo Simulador VR (Missing Prefab with guid: f599cdf4…)` en las
-  líneas 46576 y 49544 de la escena. Ese GUID no existe en `Assets`. Cargan, pero
-  el prefab está roto.
+- ~~Dos objetos `Logo Simulador VR (Missing Prefab with guid: f599cdf4…)` en las
+  líneas 46576 y 49544 de la escena.~~ **Resuelto, y las dos citas de línea ya no
+  valen.** Los dos objetos se borraron el 3 de diciembre en `12cb397`; ese GUID
+  aparece **cero** veces en la escena de hoy. La escena se reserializó en ese
+  mismo commit, de modo que 46576 y 49544 apuntan ahora a otra cosa. El borrado
+  se llevó por delante el collider de las gafas del reto 1 —su efecto, no
+  previsto, y ya corregido el 4 de diciembre poniendo collider e interactable en
+  `Logo proyecto 3D`—; está contado en el paso 0.1 de
+  `BLOQUE_B1_GUION_CABLEADO.md`.
 - Tres `VideoPlayer` con `m_AudioOutputMode: 2` (**Direct**) y
   `m_TargetAudioSources` vacío: dos en objetos `PantallaLed` (líneas 14586 y
   23653) y uno en `Canvas_VideoEsc3` (línea 59475, desactivado al inicio). En modo
@@ -271,9 +277,16 @@ No hay guía escrita para este componente, así que van los pasos completos.
 
 ### 5.4 Los dos `Missing Prefab`
 
-Menú **Viroo → Pasteurizador HTST → 12**, que es el que atiende esto. Si no los
-resuelve, los dos objetos `Logo Simulador VR` (líneas 46576 y 49544 de la escena)
-se pueden borrar: su prefab ya no existe en `Assets`.
+**Hecho el 3 de diciembre** (`12cb397`): se borraron los dos. No hace falta el
+menú 12 para esto.
+
+Con una lección que conviene no perder: el commit justificó el borrado con que
+*«no tenían ningún renderer»*, y eso era verdad, pero un objeto sin renderer
+puede seguir siendo lo único clicable de la zona. Uno de los dos llevaba el
+`XR Simple Interactable` de las gafas del reto 1, y al día siguiente clicar las
+gafas no hacía nada. Arreglado el 4 de diciembre añadiendo `BoxCollider` y
+`XRSimpleInteractable` a `Logo proyecto 3D`, con sus cuatro filas. **Antes de
+borrar un objeto «sin renderer», mire si tiene collider y quién apunta a él.**
 
 ### 5.5 Los tres vídeos, si decide traerlos al mezclador
 

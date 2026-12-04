@@ -4,6 +4,24 @@ Hermano de `BLOQUE_B1_GUION_CABLEADO.md`, que cubre el reto 1. Todo lo que aquí
 se afirma sobre la escena está leído de `Assets/Scenes/Escena 1.unity` y de los
 scripts, no de ningún documento de planeación.
 
+> # ⚠️ ESTO YA ESTÁ MONTADO — NO LO CONSTRUYA OTRA VEZ
+>
+> **Comprobado el 4 de diciembre de 2026 leyendo `Assets/Scenes/Escena 1.unity`.** `Root/Guion_Reto2` existe, con el componente `GuionDePasos`, su título `PLANTA PILOTO`, los cuatro pasos escritos y `Cumplir Marca Los Anteriores` **sin** marcar, como pide el paso 2 de esta guía.
+>
+> Esta guía se escribió en noviembre, antes de poder abrir el editor, y por
+> eso está redactada en imperativo: «cree el objeto», « añada el
+> componente», «escriba el número». **Si sigue esos pasos al pie de la
+> letra duplicará objetos y romperá el circuito.** Léala como lista de
+> verificación: cada valor que pide es el valor que hay, y si encuentra
+> otro, es que alguien lo cambió.
+>
+> El mismo aviso vale para `Assets/Scripts/Multiusuario/CABLEADO.md`, que
+> el 4 de diciembre se reescribió entera por este motivo.
+>
+> **Y lea la tabla del «Resumen para ir marcando» antes que los pasos.** La fila
+> de `Al Explorar Lo Suficiente` se retiró después de redactar el paso a paso,
+> y la tabla lo dice; el paso a paso todavía la manda cablear.
+
 ---
 
 ## Qué es el reto 2, según el proyecto
@@ -173,8 +191,14 @@ Un paso que no existe en el reto 1 y sin el cual no se ve nada. Aquí se añaden
 
 En la lupa escriba `Logo proyecto`. Seleccione **`Logo proyecto 3D (Esc2)`**,
 que es el padre, y en el Inspector **desmarque la casilla a la izquierda del
-nombre `XR Simple Interactable`**. No toque el hijo
-`Logo Simulador VR (Missing Prefab…)`, que ya está desmarcado y es del reto 1.
+nombre `XR Simple Interactable`**.
+
+> **Corrección del 4 de diciembre.** Aquí decía «no toque el hijo
+> `Logo Simulador VR (Missing Prefab…)`». Ese hijo **ya no existe**: se borró el
+> 3 de diciembre en `12cb397` y en la lupa no sale. `Logo proyecto 3D (Esc2)`
+> aparece hoy sin hijos interactuables, de modo que no hay con qué confundirse.
+> El detalle importa para el reto 1, no para este: vea el paso 0.1 de
+> `BLOQUE_B1_GUION_CABLEADO.md`.
 
 Hecho esto, el cuestionario no se puede abrir hasta que el grupo llegue a la
 planta.
@@ -313,7 +337,22 @@ Déjelo en **`0`**, que es el valor por omisión. Compruébelo igual.
 
 ---
 
-### N.º 1 · `Pasteurizador` → número **1**
+### ~~N.º 1 · `Pasteurizador` → número **1**~~ — RETIRADA, NO CABLEAR
+
+> **Esta fila se retiró.** La tabla del «Resumen para ir marcando» ya la lleva
+> tachada; este paso a paso se escribió antes y se conserva por el razonamiento,
+> no para seguirlo.
+>
+> El paso 1 lo marca ahora `Guia_Numerica` → `Al Completar El Recorrido`, que
+> está cableado y comprobado en la escena: `Guion_Reto2.Cumplir(1)`, modo `int`,
+> argumento `1`. El criterio cambió de **tres** piezas consultadas a las
+> **once** del recorrido completo; el motivo está en
+> `BLOQUE_D2_GUIA_NUMERICA.md`.
+>
+> En la escena, `AlExplorarLoSuficiente.m_PersistentCalls.m_Calls.Array.size`
+> está en **0** (modificación del prefab, línea 12680 del YAML). Las rutas
+> `data[0]` que quedan debajo son huérfanas y Unity no las lee. Si cablea esta
+> fila, el paso 1 se marcará dos veces y con dos criterios distintos.
 
 #### ① Encontrar el objeto
 
@@ -393,11 +432,13 @@ quedarse con la de arriba:
 | Lo que sale | Qué es | ¿Lo cablea? |
 |---|---|---|
 | `Logo proyecto 3D (Esc2)` | el padre, el que abre el cuestionario | **sí** |
-| `Logo Simulador VR (Missing Prefab…)` | su hijo, el del reto 1 **desactivado** | no |
+| ~~`Logo Simulador VR (Missing Prefab…)`~~ | **borrado el 3 dic**, ya no sale | — |
+| `Logo proyecto 3D` | el del **reto 1**, con collider e interactable nuevos del 4 dic | no, ese es del reto 1 |
 
-El hijo tiene su `XR Simple Interactable` con la **casilla desmarcada**: es el
-gemelo del que usted cableó en el reto 1. Si acaba ahí, lo delata que su
-`Select Entered` tiene dos entradas y no una.
+De los dos nombres parecidos que salían en noviembre queda uno. El hijo
+`Logo Simulador VR` se borró el 3 de diciembre; si acaba por error en
+`Logo proyecto 3D` —el del reto 1— lo delata que su `Select Entered` tiene
+**cuatro** entradas y no una.
 
 **Desde el paso 3, el padre también tiene su casilla desmarcada**, porque la
 apagó usted en ⓪ y la enciende el salto a la planta. Eso no impide cablearlo: la
@@ -633,7 +674,7 @@ a 5 entradas.
 **No quite las filas de `On Transition Complete`.** Quedan como respaldo: si algún
 día se vacía el campo `reunion`, ese camino vuelve a ser el bueno. Es la misma
 precaución que toma el tablero del simulador, que por código se suscribe a los dos
-(`PasteurizerSimDashboard.cs:292` y `:301`).
+(`PasteurizerSimDashboard.cs:323` y `:332`).
 
 ---
 

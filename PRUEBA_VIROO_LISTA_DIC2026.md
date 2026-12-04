@@ -183,10 +183,18 @@ Verificadas en el editor, no en el casco.
       asignó. Qué mirar: que la indicación del reto 3 señale al tablero y no al
       suelo o a la nada.
 
-- [ ] **3.6 No falta nada a la vista.** Se borraron dos objetos
-      `Logo Simulador VR` con el prefab roto. No dibujaban nada (cero renderers,
-      comprobado), así que **no** tendría que notarse ningún hueco. Si echa en
-      falta algún logo, apúntelo.
+- [ ] **3.6 No falta nada a la vista, y las gafas del reto 1 responden.** Se
+      borraron dos objetos `Logo Simulador VR` con el prefab roto. No dibujaban
+      nada (cero renderers, comprobado), así que **no** tendría que notarse
+      ningún hueco. Si echa en falta algún logo, apúntelo.
+
+      **Pero sí se llevaron algo invisible:** uno de los dos tenía el collider y
+      el `XR Simple Interactable` de las gafas, y por eso el 4 de diciembre
+      clicarlas no hacía nada. Se rehizo sobre `Logo proyecto 3D` y se comprobó
+      en Play. **En sala, apunte a las gafas y pulse el gatillo:** debe sonar la
+      voz, aparecer el letrero de pasos, marcarse el paso 1 y apagarse el signo
+      de interrogación que flota sobre el logo. Es el único de los cinco
+      disparadores del reto 1 que nunca se ha probado con mando.
 
 ---
 

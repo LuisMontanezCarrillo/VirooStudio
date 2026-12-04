@@ -439,12 +439,26 @@ Tres objetos bajo `Root`, un `GuionDePasos` cada uno.
 | 0 · revisa el carrusel hasta el último slide | `Canvas_carrusel` → `ControladorCarrusel.AlLlegarALaUltima` |
 | 1 · recorre el pasteurizador 3D | `Guia_Numerica` → `AlCompletarElRecorrido` |
 | 2 · abre el cuestionario en el logo | `Logo proyecto 3D (Esc2)` |
-| 3 · responde las cinco preguntas | `Canvas_Cuestionario` → `GestorCuestionario.OnTransitionComplete` **y además** `Avance_Reto2.DespuesDelSalto` |
+| 3 · responde las cinco preguntas | `Avance_Reto2.DespuesDelSalto`. Está cableado también en `GestorCuestionario.OnTransitionComplete`, pero esa vía no se ejecuta |
 
-> **El paso 3 tiene dos dueños y no es un descuido.** Lo normal es que lo cumpla
-> el cuestionario al terminarlo. La segunda llamada, desde el salto al reto 3,
-> es el cinturón: si el grupo avanza por el tope de espera sin haber cerrado el
-> cuestionario, el paso no se queda sin marcar.
+> **CORRECCIÓN DEL 4 DE DICIEMBRE.** Aquí dije que lo normal es que el paso 3 lo
+> cumpla el cuestionario y que la llamada del salto es el cinturón. **Es al
+> revés**, y lo comprobé después de escribirlo.
+>
+> La fila existe en los dos sitios, pero la del cuestionario está muerta:
+> `GestorCuestionario.reunion` **sí** está asignado en la escena, a
+> `Root/Avance_Reto2[ReunionEnElCentro]`, de modo que `TransicionAEscena3` sale
+> por el `yield break` de `GestorCuestionario.cs:241` y nunca llega al
+> `OnTransitionComplete?.Invoke()` de la línea 290. Sus tres llamadas
+> persistentes —`Canvas_Esc3.SetActive`, `Cumplir(3)` y `Cerrar`— no se
+> disparan nunca.
+>
+> Quien marca el paso de verdad es `Avance_Reto2.DespuesDelSalto`, que repite
+> esas mismas tres llamadas. **No hay fallo que corregir**: el paso se marca
+> igual y el estudiante no nota nada. Pero el cinturón es la vía del
+> cuestionario, no la del salto, y si algún día se vacía `reunion` esa vía
+> revive y entonces sí habrá dos dueños. `BLOQUE_B2_GUION_RETO2.md` ya lo
+> contaba bien; este documento lo contaba mal.
 
 **`Guion_Reto3`**:
 
