@@ -1,790 +1,513 @@
-# Bloque C · Guía detallada de lo que hay que hacer en Unity
+# Bloque C · Cómo está cableado el multiusuario, y cómo comprobarlo
 
-Este documento es para seguirlo con Unity abierto. Cada paso dice exactamente qué objeto
-tocar, qué escribir y qué debe pasar después.
+> # ⚠️ NO HAY QUE CONSTRUIR NADA
+>
+> **Esta guía ya no dice qué hacer: dice qué hay.** Todo lo que describe está
+> montado en `Assets/Scenes/Escena 1.unity` y comprobado el 4 de diciembre de
+> 2026 leyendo la escena, no el documento.
+>
+> Si sigue los pasos de la versión anterior creará objetos duplicados y romperá
+> el circuito. Lo que hay que hacer con esta guía es **comprobar** que cada
+> valor sigue donde dice, y **entender** por qué está así cuando toque cambiar
+> algo.
+
+Hasta el 4 de diciembre esto era una guía de construir desde cero, escrita en
+noviembre, cuando yo no podía tocar el editor. Desde entonces se construyó todo
+y se cambiaron cosas, así que la guía había quedado describiendo una escena que
+ya no existe. El **anexo A** lista una por una las afirmaciones que eran falsas,
+porque saber en qué se equivocó un documento vale tanto como el documento.
 
 ---
 
-## Antes de nada: qué está hecho y qué le toca a usted
+## Cómo usar esta guía
 
-**Lo que ya está hecho y no hay que tocar.** Son nueve archivos de código, ya en el
-repositorio y ya compilando:
+Cada parte tiene la misma forma:
 
-| Archivo | Qué hace |
+- **Dónde está**, con la ruta completa en la jerarquía.
+- **Qué debe tener**, componente a componente y campo a campo. Esos valores son
+  los que hay hoy en la escena; si encuentra otro, es que alguien lo cambió.
+- **Por qué está así**, cuando el motivo no es evidente. Esta parte es la que
+  evita que alguien lo "arregle" y lo rompa.
+
+Lo que **no** cubre: el simulador del reto 3 (`BLOQUE_D1_BOTONES.md`), los
+guiones de la zona de alistamiento (`BLOQUE_A_CABLEADO_Y_COMPROBACION.md`) y el
+cuestionario.
+
+---
+
+## Mapa · Los ocho objetos de este bloque
+
+Todos cuelgan de `Root`, salvo donde se diga.
+
+| Objeto | Para qué |
 |---|---|
-| `IReiniciable.cs` | El contrato que permite a un componente saber volver a su estado inicial |
-| `ReinicioDeExperiencia.cs` | Orquesta el reinicio entre tandas |
-| `FotoDeLaEscena.cs` | Guarda el estado de la escena al arrancar y lo devuelve |
-| `ReunionEnElCentro.cs` | Manda a cada participante a su marca antes del salto |
-| `AvanceEnGrupo.cs` | Hace que el grupo salte junto, con el teletransporte de VIROO |
-| `SesionViroo.cs` | Sabe cuánta gente hay y a quién le toca ejecutar |
-| `FundidoDePantalla.cs` | El fundido a negro, uno solo para toda la experiencia |
-| `NarradorUnico.cs` | Turnos de la voz, para que no se corten las frases |
-| Trece componentes existentes | Modificados para saber reiniciarse solos |
-
-**Lo que le toca a usted.** Solo esto, y solo porque no se puede hacer de otra forma: las
-acciones de VIROO llevan identificador, inyección de dependencias y validadores de editor, así
-que **no se pueden crear editando el archivo de escena**. Hay que añadirlas desde el
-Inspector.
-
-| Parte | Qué va a crear | Tiempo aproximado |
-|---|---|---|
-| 1 | Cuatro objetos vacíos que son las marcas del suelo | 5 min |
-| 2 | El avance del reto 1 al reto 2 | 20 min |
-| 3 | El avance del reto 2 al reto 3 | 15 min |
-| 4 | El reinicio entre tandas | 15 min |
-| 5 | El botón del moderador | 5 min |
-
-**Nada de esto rompe lo que hay.** Mientras no termine, la experiencia sigue funcionando como
-hoy. Los caminos antiguos siguen ahí y solo se retiran al final, en la parte 7, cuando lo
-nuevo esté probado.
-
----
-
-## Antes de empezar
-
-1. Abra **`Assets/Scenes/Escena 1.unity`**.
-2. Abra la consola (**Window → General → Console**) y déjela visible. Todos los componentes
-   nuevos escriben en ella lo que hacen.
-3. Compruebe que no hay errores rojos de compilación. Si los hay, pare y avíseme.
-
-**Un aviso sobre los nombres.** En esta escena hay un objeto que se llama **`Canvas _Esc2`**,
-con un espacio entre `Canvas` y `_Esc2`. No es una errata mía. Cuando lo busque en la
-jerarquía, escriba `Esc2` y no `Canvas_Esc2`, porque con el guion bajo pegado no aparece.
+| `Marca_Reto1_A` … `_D` | dónde se coloca cada uno antes de saltar al reto 2 |
+| `Punto_Destino_Planta/Marca_Reto2_A` … `_D` | lo mismo, antes de saltar al reto 3 |
+| `Punto_Inicio_Escena3` y sus tres hijos | dónde cae cada uno al llegar al reto 3 |
+| `Avance_Reto1` | espera al grupo y lo teletransporta del reto 1 al 2 |
+| `Avance_Reto2` | lo mismo, del reto 2 al 3 |
+| `Avance_Reto2/Reunion_Llegada_Reto3` | los reparte al llegar, sin teletransportar |
+| `Reinicio_Experiencia` | deja todo como al empezar, para la tanda siguiente |
+| `Mando_Moderador` | los tres atajos de teclado del moderador |
+| `ConteoDeLotes` | cuenta los lotes de los cuatro, no los de cada uno |
+| `Guion_Reto1`, `_Reto2`, `_Reto3` | el panel de pasos de cada reto |
 
 ---
 
 ## Parte 1 · Las marcas del suelo
 
-Son los sitios a los que se pide a cada participante que vaya antes de que el grupo salte.
+Son objetos vacíos. Solo cuenta su posición.
 
-**Por qué marcas separadas y no un círculo común.** En una sala VIROO la posición virtual y la
-física son la misma. Juntar a los dos participantes en el mundo virtual es juntarlos de
-verdad, con dos personas a ciegas dentro de sendos visores. Cada uno tiene su marca y las
-marcas están separadas.
+### 1.1 Reto 1 → reto 2 · cuelgan de `Root`
 
-**Y por qué además conviene.** El teletransporte de VIROO mueve al grupo conservando las
-posiciones relativas. Si el salto arranca con la gente desperdigada, esa dispersión viaja al
-reto siguiente. Saliendo de marcas conocidas, la separación de llegada también es conocida.
+| Marca | Posición en el mundo |
+|---|---|
+| `Marca_Reto1_A` | −3,08 · 0,00 · −7,26 |
+| `Marca_Reto1_B` | −1,08 · 0,00 · −7,26 |
+| `Marca_Reto1_C` | −3,08 · 0,00 · −6,26 |
+| `Marca_Reto1_D` | −1,08 · 0,00 · −6,26 |
 
-### 1.1 Marcas del reto 1
+Rectángulo de 2,00 × 1,00 m. **La separación más corta entre dos cualesquiera es
+1,00 m**, entre A–C y entre B–D.
 
-En la jerarquía, sobre el objeto **`Root`**: clic derecho → **Create Empty**. Repita para
-crear dos, y póngales estos nombres y estas posiciones exactas (Inspector, componente
-`Transform`, campo `Position`):
+### 1.2 Reto 2 → reto 3 · cuelgan de `Planta_Piloto/Punto_Destino_Planta`
 
-| Nombre del objeto | Position X | Y | Z |
+| Marca | Posición en el mundo |
+|---|---|
+| `Marca_Reto2_A` | −1,13 · 0,00 · −0,36 |
+| `Marca_Reto2_B` | +0,38 · 0,00 · −0,36 |
+| `Marca_Reto2_C` | −1,13 · 0,00 · −1,36 |
+| `Marca_Reto2_D` | +0,38 · 0,00 · −1,36 |
+
+Rectángulo de 1,51 × 1,00 m, también con 1,00 m de separación mínima.
+
+> **Por qué B y D están en +0,38 y no en +0,58.** Se movieron 20 cm el 3 de
+> diciembre. Desde donde estaban antes, la vista de `Marca_Reto2_B` hacia el
+> destino chocaba con el silo. Se comprobó con un rayo y quedó libre.
+
+### 1.3 Llegada al reto 3 · `Planta_Piloto/Punto_Inicio_Escena3` y sus hijos
+
+| Marca | Posición en el mundo |
+|---|---|
+| `Punto_Inicio_Escena3` (el padre) | −2,72 · 0,00 · +1,30 |
+| `Punto_Inicio_Escena3_B` | −3,62 · 0,00 · +1,30 |
+| `Punto_Inicio_Escena3_C` | −1,82 · 0,00 · +1,30 |
+| `Punto_Inicio_Escena3_D` | −2,72 · 0,00 · +2,20 |
+
+> **Aquí la separación mínima es 0,90 m, la más apretada de las tres.** Con
+> cuatro cascos puestos es poco. Si en la sala alguien se roza, es este sitio.
+> Mídalo antes que ningún otro.
+
+### 1.4 Cómo comprobar la colocación sin ponerse el visor
+
+Seleccione la reunión correspondiente. Su `OnDrawGizmosSelected` dibuja en
+naranja una línea entre **cada par** de marcas
+(`ReunionEnElCentro.cs`, en el bloque de gizmos). Esa es exactamente la
+separación que tendrán los participantes. Si una línea le parece corta, lo es.
+
+---
+
+## Parte 2 · `Avance_Reto1`
+
+Ruta: **`Root/Avance_Reto1`**. Cuatro componentes, en este orden.
+
+### 2.1 `UnityEventAction` (de VIROO, `Viroo.Interactions`)
+
+| Campo | Valor |
+|---|---|
+| `delay` | 0 |
+| `startsEnabled` | ✔ |
+| `Exposed Event` | 1 entrada: `Avance_Reto1` → `AvanceEnGrupo.RegistrarAnuncio()` |
+
+> **Qué pinta aquí.** Es el altavoz de red: lo que entra por `Exposed Event` se
+> ejecuta **en todos los clientes a la vez**, no solo en el que lo disparó. Sin
+> él, cada visor contaría sus propios anuncios y el grupo nunca cuadraría.
+
+### 2.2 `TeleportAllAction` (de VIROO)
+
+| Campo | Valor |
+|---|---|
+| `teleportPosition` | `Planta_Piloto/Punto_Destino_Planta` |
+
+> **Este componente no expone ningún evento en el inspector.** Tiene un
+> `OnActionExecuted`, pero es un evento de C#, no un `UnityEvent` serializado.
+> Por eso `AvanceEnGrupo` lleva su propio campo `Después del salto`: es la única
+> forma de enganchar algo al final del teletransporte desde el editor.
+>
+> **Y no rota a nadie.** No tiene campo de rotación. De ahí viene la decisión de
+> la parte 4.3 sobre cómo se mide la orientación.
+
+### 2.3 `AvanceEnGrupo`
+
+| Campo | Valor |
+|---|---|
+| `anuncioDeFin` | el `UnityEventAction` de este mismo objeto |
+| `saltoDeGrupo` | el `TeleportAllAction` de este mismo objeto |
+| `destino` | `Planta_Piloto/Punto_Destino_Planta` |
+| `esperarATodos` | ✔ |
+| `participantesEsperados` | 0 *(0 = los que haya conectados)* |
+| `esperaMaxima` | 45 |
+| `avisoDeAtasco` | **120** |
+| `esperaAbsoluta` | **300** |
+| `armarAlEmpezar` | **✔** |
+| `margenAntesDelSalto` | 1 |
+| `margenTrasElSalto` | 0,35 |
+| `log` | ✔ |
+
+**`Antes del salto`** — 1 entrada:
+
+| # | Objeto | Función |
+|---|---|---|
+| 0 | `Fundido` | `FundidoDePantalla.OscurecerAhora()` |
+
+**`Al quedar en espera`** — 1 entrada:
+
+| # | Objeto | Función |
+|---|---|---|
+| 0 | `Guion_Reto1` | `GuionDePasos.Cerrar()` |
+
+**`Después del salto`** — **8 entradas, y el orden importa**:
+
+| # | Objeto | Función | Argumento |
 |---|---|---|---|
-| `Marca_Reto1_A` | **-3.08** | **0** | **-7.26** |
-| `Marca_Reto1_B` | **-1.08** | **0** | **-7.26** |
+| 0 | `Planta_Piloto/Canvas_Esc1` | `GameObject.SetActive` | **false** |
+| 1 | `Planta_Piloto/Canvas _Esc2` | `GameObject.SetActive` | **true** |
+| 2 | `Planta_Piloto/Bisagra_Puerta` | `ControladorPuerta.CerrarInstante()` | — |
+| 3 | `Planta_Piloto/RoomTone_PlantaPiloto` | `AudioSource.Play()` | — |
+| 4 | `Fundido` | `FundidoDePantalla.AclararAhora()` | — |
+| 5 | `Guion_Reto2` | `GuionDePasos.Mostrar()` | — |
+| 6 | `Planta_Piloto/Logo proyecto 3D (Esc2)` | `XRSimpleInteractable.set_enabled` | **true** |
+| 7 | `Avance_Reto2` | `AvanceEnGrupo.ArmarLaRedDeSeguridad()` | — |
 
-Esas coordenadas no son arbitrarias. `RoomCenterStart` está en (-2.08, 0, -7.26): ahí es donde
-cae el centro de la sala física al arrancar. Las dos marcas quedan a un metro de ese centro,
-una a cada lado, y a **dos metros la una de la otra**. La sala mide 10,71 × 6,53 m, así que
-hay 5,35 m de holgura en X y 3,26 m en Z: caben de sobra.
+> **Por qué `AclararAhora` va en la 4 y no al final.** Las entradas de un
+> `UnityEvent` se ejecutan en el orden de la lista. Con el aclarado en la 4, el
+> cambio de lienzo y el cierre de la puerta ya han ocurrido cuando la pantalla
+> empieza a aclarar, así que el participante no ve la puerta cerrarse de golpe
+> delante de él. Las entradas 5, 6 y 7 son posteriores a propósito: ninguna se
+> ve, así que da igual que ocurran con la imagen ya clara.
+>
+> **Por qué la 7 existe.** Es lo que arma la red de seguridad del reto 2. No se
+> puede armar desde su propio `Awake` porque los dos objetos de avance están
+> activos desde que carga la escena: un reloj propio haría vencer el tope del
+> reto 2 durante el reto 1 y mandaría al grupo a la escena 3 sin haber hecho
+> ninguno de los dos.
+>
+> **El margen antes del salto es 1 segundo, no 2.** Si lo sube, suba también la
+> duración del fundido, o el teletransporte ocurrirá antes de que la pantalla
+> esté negra.
 
-### 1.2 Marcas del reto 2
-
-Estas van alrededor del destino del salto anterior, **no** alrededor de `RoomCenterStart`,
-porque después del primer salto el centro de la sala ya no está donde estaba.
-
-1. Seleccione **`Root/Planta_Piloto/Punto_Destino_Planta`** y apunte su posición.
-2. Cree dos objetos vacíos más:
-
-| Nombre | Position |
-|---|---|
-| `Marca_Reto2_A` | la de `Punto_Destino_Planta`, **restando 1 a la X** |
-| `Marca_Reto2_B` | la de `Punto_Destino_Planta`, **sumando 1 a la X** |
-
-### 1.3 Comprobación
-
-Más adelante, cuando haya añadido el componente `Reunión en el centro`, al seleccionarlo verá
-en la vista de escena un círculo dibujado sobre cada marca y una línea naranja entre ellas.
-**Esa línea es la separación con la que los dos participantes llegarán al reto siguiente.** Si
-la ve demasiado corta, separe más las marcas.
-
----
-
-## Parte 2 · Avance del reto 1 al reto 2
-
-Hoy funciona así: el estudiante acierta en el lavamanos → `FadeOutVR` espera 25 segundos →
-funde a negro → **mueve solo a quien terminó** → enciende el lienzo del reto 2.
-
-Ese «mueve solo a quien terminó» es el defecto que rompe la protección frente a choques.
-
-### 2.1 Crear el objeto
-
-Sobre `Root`: clic derecho → **Create Empty**. Nómbrelo **`Avance_Reto1`**.
-
-### 2.2 Añadirle la acción de aviso
-
-Con `Avance_Reto1` seleccionado, en el Inspector: **Add Component**, y en el buscador escriba
-**`UnityEventAction`**.
-
-> Estas acciones de VIROO **no están en ningún submenú**. No las busque en «Viroo → Actions»,
-> porque ahí no aparecen: se generan al compilar y solo salen escribiendo su nombre en el
-> buscador de Add Component.
-
-**No toque todavía el campo `Exposed Event`. Déjelo vacío.** Ese campo sirve para llamar a un
-método de algún componente de este objeto, y de momento no hay ninguno al que llamar. Si pulsa
-el **+** ahora, le saldrá una fila en la que el desplegable `Function` solo ofrece `GameObject`
-y `Transform`. Se rellena en el paso 2.6, cuando ya estén puestos los demás componentes.
-
-Del resto de campos que verá:
-
-| Campo | Qué poner | Por qué |
-|---|---|---|
-| `Menu Label` | **vacío** | Es el nombre con el que la acción aparecería en el menú de VIROO para dispararla a mano. Ésta la dispara el código |
-| `Starts Enabled` | **marcado** | Como viene |
-| `Persistence Type` | **None** | Con cualquier otro valor, VIROO recordaría que la acción ya se ejecutó y se la reproduciría a quien entrase tarde a la sesión. Con el reinicio entre tandas eso es justo lo contrario de lo que queremos |
-| `Delay` | **0** | El retardo lo lleva `AvanceEnGrupo` |
-
-### 2.3 Añadirle la acción de teletransporte
-
-**Add Component** → escriba **`TeleportAllAction`**.
-
-**Asigne `Teleport Position` al mismo destino** que va a poner en el `Avance en grupo`, o sea
-`Root/Planta_Piloto/Punto_Destino_Planta`.
-
-> El código lo sobrescribe justo antes de cada salto, así que el valor que ponga aquí no cambia
-> el comportamiento. Se asigna por dos razones: la validación de VIROO Studio avisa si el campo
-> está vacío, y deja un destino correcto por si ese código no llegara a ejecutarse.
-
-### 2.4 Añadirle el avance en grupo
-
-**Add Component** → **`ViroLab/Multiusuario/Avance en grupo`**.
-
-Rellene así:
-
-| Campo | Qué arrastrar o escribir |
-|---|---|
-| **Anuncio de fin** | arrastre el propio objeto `Avance_Reto1`; Unity coge su `UnityEventAction` |
-| **Salto de grupo** | arrastre otra vez `Avance_Reto1`; Unity coge su `TeleportAllAction` |
-| **Destino** | `Root/Planta_Piloto/Punto_Destino_Planta` |
-| **Esperar a todos** | marcado |
-| **Espera máxima** | 180 |
-| **Margen antes del salto** | 2 |
-| **Margen tras el salto** | 0.35 |
-| **Log** | marcado, por ahora |
-
-### 2.5 Añadirle la reunión
-
-**Add Component** → **`ViroLab/Multiusuario/Reunión en el centro`**.
+### 2.4 `ReunionEnElCentro`
 
 | Campo | Valor |
 |---|---|
-| **Marcas** | ponga `Size` a **2**, y arrastre `Marca_Reto1_A` al elemento 0 y `Marca_Reto1_B` al 1 |
-| **Radio** | 0.8 |
-| **Esperar A Que Termine** | arrastre **`Root/Planta_Piloto/Lavamanos/SND_Click_Lavamanos`** |
-| **Espera Adicional** | 0 |
-| **Espera Maxima Del Audio** | 30 |
-| **Avance** | arrastre el propio objeto `Avance_Reto1`; Unity coge su `AvanceEnGrupo`. Si lo deja vacío, el componente lo busca solo en este mismo objeto, pero es mejor dejarlo a la vista |
-| **Espera máxima** | 60 |
-| **Log** | marcado |
+| `marcas` | **A, B, C, D en ese orden** (`Marca_Reto1_A` … `_D`) |
+| `radio` | 0,8 |
+| `mirarHacia` | `Planta_Piloto/Canvas _Esc2` |
+| `toleranciaDeGiro` | 35 |
+| `esperarAQueTermine` | `Planta_Piloto/Lavamanos/SND_Click_Lavamanos` |
+| `esperaAdicional` | 0 |
+| `esperaMaximaDelAudio` | 30 |
+| `caminarMientrasHabla` | ✔ |
+| `avance` | el `AvanceEnGrupo` de este mismo objeto |
+| `esperaMaxima` | 45 |
+| `soloReunir` | ✘ |
+| `guiaAutomatica` | ✔ |
 
-> **Por qué hay que rellenar `Esperar A Que Termine`.** Al acertar en el lavamanos suena
-> `FX_Reto3Botas.ogg`, que dura **19 segundos**, y la puerta tarda **5 segundos** en abrirse
-> (`duracionApertura: 5` en `Bisagra_Puerta`). Los 25 segundos que esperaba el `FadeOutVR`
-> antiguo cubrían justo eso. Si deja este campo vacío, se convoca a la marca de inmediato,
-> cortando la locución y con la puerta a medio abrir.
+> **El orden del array importa.** El reparto es `i %= marcas.Length`, por índice
+> de participante. Cambiar el orden cambia quién va a dónde y, con él, cuánto
+> anda cada uno.
 >
-> Se espera al audio, en lugar de volver a poner 25 segundos a mano, para que si algún día se
-> cambia esa locución por una más corta o más larga la pausa siga siendo la correcta.
-
-> El orden de las marcas importa poco, pero tiene que ser el mismo en todos los clientes, y lo
-> es porque las dos partes leen el mismo array. El reparto va por orden de identificador de
-> cliente.
-
-### 2.6 Cerrar el circuito del aviso
-
-> **Antes de seguir, compruebe que `Avance_Reto1` tiene los cuatro componentes**, en este
-> orden o en cualquier otro:
+> **`mirarHacia` apunta al lienzo de la escena 2**, a 0,81 m del punto de
+> destino y 5° de su +Z. Es lo que tienen que estar mirando para que la puerta
+> de orientación dé el paso por bueno.
 >
-> - `Transform`
-> - `UnityEventAction`
-> - `TeleportAllAction`
-> - `Avance en grupo`
-> - `Reunión en el centro`
->
-> Si le falta alguno, el desplegable `Function` del paso siguiente no ofrecerá
-> `RegistrarAnuncio` y parecerá que el campo está roto. No lo está: es que no hay a qué
-> apuntar.
+> **La tolerancia de 35° nunca se ha probado con casco.** Es el valor con más
+> riesgo de toda esta guía: si queda corto, el grupo se atasca mirando casi bien.
 
-Esto es lo que hace que los dos visores se enteren de que alguien terminó.
+---
 
-En el componente **`UnityEventAction`** de `Avance_Reto1`, busque el campo **`Exposed
-Event`** y pulse el **+**:
+## Parte 3 · `Avance_Reto2`
 
-- **Object**: arrastre el propio objeto `Avance_Reto1`.
-- **Function**: despliegue y elija **`AvanceEnGrupo → RegistrarAnuncio ()`**.
+Ruta: **`Root/Avance_Reto2`**. Mismos cuatro componentes.
 
-> Asegúrese de que el desplegable de la izquierda diga **Runtime Only**, no Editor And
-> Runtime.
+### 3.1 `UnityEventAction` y `TeleportAllAction`
 
-### 2.7 El fundido
+Igual que en el reto 1, salvo:
 
-Antes de cablearlo hay que crear el objeto que lo hace, porque `FundidoDePantalla` se crea solo
-en tiempo de ejecución y por tanto no existe en la escena para poder arrastrarlo.
+| Campo | Valor |
+|---|---|
+| `Exposed Event` | `Avance_Reto2` → `AvanceEnGrupo.RegistrarAnuncio()` |
+| `teleportPosition` | `Planta_Piloto/Punto_Inicio_Escena3` |
 
-**Hágalo una sola vez, sirve para toda la experiencia:**
+### 3.2 `AvanceEnGrupo`
 
-1. Sobre `Root`: **Create Empty**, nómbrelo **`Fundido`**.
-2. **Add Component** → **`ViroLab/Fundido de pantalla`**.
-3. Deje `Duracion` como venga.
+Los mismos valores que el reto 1 **con una diferencia que no es un descuido**:
 
-Ahora, en el componente **`Avance en grupo`** de `Avance_Reto1`:
+| Campo | Valor |
+|---|---|
+| `destino` | `Planta_Piloto/Punto_Inicio_Escena3` |
+| `esperaMaxima` | 45 |
+| `avisoDeAtasco` | 120 |
+| `esperaAbsoluta` | 300 |
+| `armarAlEmpezar` | **✘ — sin marcar, a propósito** |
+| `margenAntesDelSalto` | 1 |
+| `margenTrasElSalto` | 0,35 |
 
-| Campo | Object | Function |
-|---|---|---|
-| **Antes del salto** | `Fundido` | `FundidoDePantalla → OscurecerAhora ()` |
-| **Después del salto** | `Fundido` | `FundidoDePantalla → AclararAhora ()` |
+> La red de este avance **la arma el salto del reto 1**, no su propio `Start`.
+> Es la entrada 7 de la parte 2.3. Si marca `armarAlEmpezar` aquí, el tope de
+> 300 s empezará a contar mientras el grupo sigue en el reto 1.
 
-> **El `Margen antes del salto` de 2 segundos del paso anterior es lo que hace que esto se vea
-> bien.** El fundido tarda 2 segundos en llegar a negro; sin ese margen el teletransporte
-> ocurriría en el mismo fotograma en que empieza a oscurecer, y el participante vería el salto
-> a plena luz con el negro llegándole después.
+**`Antes del salto`** — 1 entrada: `Fundido` → `OscurecerAhora()`.
 
-> **Por qué `Después del salto` y no el evento del teletransporte.** Esto me obligó a añadir
-> código después de escribir la primera versión de esta guía. El `TeleportAllAction` de VIROO
-> **no expone ningún evento en el Inspector**: tiene un `OnActionExecuted`, pero es un evento
-> de C#, no un `UnityEvent` serializado, así que no hay forma de engancharse a él desde el
-> editor. Lo comprobé leyendo los metadatos del ensamblado. Por eso `AvanceEnGrupo` tiene su
-> propio campo `Después del salto`, que sí se dispara, y en todos los clientes.
+**`Al quedar en espera`** — vacío. *(En el reto 1 cierra el panel de pasos; aquí
+no hace falta, porque de eso se encarga la entrada 4 de abajo.)*
 
-### 2.8 Mover lo que hoy enciende el reto 2
+**`Después del salto`** — 5 entradas:
 
-Hoy, cuando `FadeOutVR` termina su teletransporte, dispara cuatro cosas. **Hay que moverlas al
-`Después del salto`**, porque el camino antiguo va a dejar de usarse.
-
-Seleccione **`Root/Planta_Piloto/Lavamanos`** y mire el componente `FadeOutVR`, campo
-**`On Teletransporte Ejecutado`**. Verá exactamente estas cuatro entradas:
-
-| Object | Function | Argumento |
-|---|---|---|
-| `Canvas_Esc1` | `GameObject.SetActive` | **false** (desmarcado) |
-| `Canvas _Esc2` | `GameObject.SetActive` | **true** (marcado) |
-| `Bisagra_Puerta` | `ControladorPuerta.CerrarInstante` | — |
-| `RoomTone_PlantaPiloto` | `AudioSource.Play` | — |
-
-**Cópielas una por una** al campo **`Después del salto`** del `Avance en grupo` de
-`Avance_Reto1`, con los mismos objetos, las mismas funciones y los mismos argumentos.
-
-Quedarán cinco entradas, y **el orden importa**. Deje `AclararAhora` la última:
-
-| # | Object | Function | Argumento |
+| # | Objeto | Función | Argumento |
 |---|---|---|---|
-| 1 | `Canvas_Esc1` | `GameObject.SetActive` | **false** |
-| 2 | `Canvas _Esc2` | `GameObject.SetActive` | **true** |
-| 3 | `Bisagra_Puerta` | `ControladorPuerta.CerrarInstante` | — |
-| 4 | `RoomTone_PlantaPiloto` | `AudioSource.Play` | — |
-| 5 | `Fundido` | `FundidoDePantalla.AclararAhora` | — |
+| 0 | `Planta_Piloto/Canvas_Esc3` | `GameObject.SetActive` | **true** |
+| 1 | `Fundido` | `FundidoDePantalla.AclararAhora()` | — |
+| 2 | `Avance_Reto2/Reunion_Llegada_Reto3` | `ReunionEnElCentro.Convocar()` | — |
+| 3 | `Guion_Reto2` | `GuionDePasos.Cumplir` | **3** |
+| 4 | `Guion_Reto2` | `GuionDePasos.Cerrar()` | — |
 
-Las entradas de un UnityEvent se ejecutan en el orden de la lista. Con `AclararAhora` al final,
-el cambio de lienzo y el cierre de la puerta ya han ocurrido cuando la pantalla empieza a
-aclarar, así que el participante no ve la puerta cerrarse de golpe delante de él.
+### 3.3 `ReunionEnElCentro`
 
-**No borre todavía las originales.** Se quedan donde están hasta la parte 7.
-
-### 2.9 Apuntar la salida del reto 1 al camino nuevo
-
-Seleccione **`Root/Planta_Piloto/Lavamanos`** y mire el componente **`ValidadorSecuencia`**,
-campo **`Al Tener Exito`**. Verá cinco entradas. La cuarta es:
-
-- `Lavamanos` → `FadeOutVR.IniciarFadeOut`
-
-**Cámbiela** (no la borre, edítela):
-
-- **Object**: arrastre `Avance_Reto1`.
-- **Function**: **`ReunionEnElCentro → Convocar ()`**.
-
-Las otras cuatro entradas (el sonido del clic, el `SetActive`, el `set_enabled` y el
-`AbrirPuerta`) **se quedan como están**.
-
-> **Los 25 segundos del `FadeOutVR` antiguo.** Ya está resuelto: los sustituye la espera al
-> audio que configuró en el paso 2.5, que es la misma pausa pero medida en vez de fijada a
-> mano.
-
-### 2.10 Comprobación de esta parte
-
-Entre en **Play** en el editor (con un solo cliente vale) y haga el reto 1. En la consola debe
-ver, en este orden:
-
-```
-[ReunionEnElCentro] Convocado al puesto 0: marca Marca_Reto1_A.
-[AvanceEnGrupo] Anunciando fin de reto al resto de la sala.
-[AvanceEnGrupo] Han terminado 1 de 1.
-[AvanceEnGrupo] Ejecutando el salto de grupo (están todos).
-```
-
-Entre la primera línea y la segunda tiene que caminar hasta la marca. Si la segunda línea
-aparece sola y de inmediato, revise que asignó las marcas en el paso 2.5.
+| Campo | Valor |
+|---|---|
+| `marcas` | `Marca_Reto2_A`, `_B`, `_C`, `_D`, en ese orden |
+| `radio` | 0,8 |
+| `mirarHacia` | `Planta_Piloto/Canvas_Esc3` |
+| `toleranciaDeGiro` | 35 |
+| `esperarAQueTermine` | `Planta_Piloto/Canvas_Cuestionario` (su `AudioSource`) |
+| `esperaMaximaDelAudio` | 30 |
+| `caminarMientrasHabla` | ✔ |
+| `avance` | el `AvanceEnGrupo` de este mismo objeto |
+| `esperaMaxima` | 45 |
+| `soloReunir` | ✘ |
 
 ---
 
-## Parte 3 · Avance del reto 2 al reto 3
+## Parte 4 · `Avance_Reto2/Reunion_Llegada_Reto3`
 
-Misma estructura que la parte 2, con otros nombres. Va escrita entera para que no tenga que
-volver atrás.
-
-Lo que cambia respecto al reto 1: aquí la locución de cierre (`Cierre_Reto2.ogg`, 18 segundos)
-la reproduce el propio cuestionario, no un objeto de la escena, así que el `AudioSource` al que
-hay que esperar está en otro sitio. Y el objeto `Fundido` ya existe: no se crea otro.
-
-### 3.1 Crear el objeto
-
-Sobre `Root`: clic derecho → **Create Empty**. Nómbrelo **`Avance_Reto2`**.
-
-### 3.2 Añadirle las dos acciones de VIROO
-
-Con `Avance_Reto2` seleccionado, **Add Component** y escriba en el buscador:
-
-1. **`UnityEventAction`** — dejar `Exposed Event` vacío por ahora, `Menu Label` vacío,
-   `Persistence Type` en **None**, `Delay` en 0.
-2. **`TeleportAllAction`** — asignar `Teleport Position` a
-   **`Root/Planta_Piloto/Punto_Inicio_Escena3`**, el mismo destino del avance.
-
-### 3.3 Añadirle el avance en grupo
-
-**Add Component** → **`ViroLab/Multiusuario/Avance en grupo`**.
+Es **hija de `Avance_Reto2`**, no de `Root`. Un solo componente,
+`ReunionEnElCentro`, y es el único de los tres que **no teletransporta**.
 
 | Campo | Valor |
 |---|---|
-| **Anuncio de fin** | arrastre el propio `Avance_Reto2`; Unity coge su `UnityEventAction` |
-| **Salto de grupo** | arrastre otra vez `Avance_Reto2`; coge su `TeleportAllAction` |
-| **Destino** | **`Root/Planta_Piloto/Punto_Inicio_Escena3`** |
-| **Esperar a todos** | marcado |
-| **Espera máxima** | 180 |
-| **Margen antes del salto** | 2 |
-| **Margen tras el salto** | 0.35 |
-| **Log** | marcado |
+| `marcas` | `Punto_Inicio_Escena3_B`, `_C`, **`Punto_Inicio_Escena3` (el padre)**, `_D` |
+| `radio` | 0,8 |
+| `mirarHacia` | **vacío** |
+| `toleranciaDeGiro` | 35 *(no se usa: sin `mirarHacia` no hay giro que medir)* |
+| `esperarAQueTermine` | vacío |
+| `caminarMientrasHabla` | ✘ |
+| `avance` | **vacío** |
+| `esperaMaxima` | **20** |
+| `soloReunir` | **✔** |
 
-> El `Margen antes del salto` puede bajarlo a **1** si deja el `Fundido` en 0,8 s. Tiene que ser
-> mayor o igual que la duración del fundido; por debajo, el salto ocurre antes de que la
-> pantalla esté negra.
-
-### 3.4 Añadirle la reunión
-
-**Add Component** → **`ViroLab/Multiusuario/Reunión en el centro`**.
-
-| Campo | Valor |
-|---|---|
-| **Marcas** | `Size` = **2**. Elemento 0: `Marca_Reto2_A`. Elemento 1: `Marca_Reto2_B` |
-| **Radio** | 0.8 |
-| **Esperar A Que Termine** | el `AudioSource` de **`Root/Planta_Piloto/Canvas_Cuestionario`** |
-| **Espera Adicional** | 0 |
-| **Espera Maxima Del Audio** | 30 |
-| **Caminar Mientras Habla** | **marcado** |
-| **Avance** | arrastre `Avance_Reto2` |
-| **Espera máxima** | 60 |
-| **Log** | marcado |
-
-> **Ojo con `Esperar A Que Termine`.** Aquí no es un objeto de sonido propio como en el reto 1:
-> es el `AudioSource` que está en el mismo objeto que el cuestionario,
-> `Root/Planta_Piloto/Canvas_Cuestionario`. Ese objeto arranca **apagado**, así que para verlo
-> en la jerarquía hay que desplegar `Planta_Piloto`. Es el que reproduce `Cierre_Reto2.ogg`.
-
-### 3.5 Cerrar el circuito del aviso
-
-> Compruebe antes que `Avance_Reto2` tiene los cinco componentes: `Transform`,
-> `UnityEventAction`, `TeleportAllAction`, `Avance en grupo` y `Reunión en el centro`. Si falta
-> alguno, el desplegable del paso siguiente no ofrecerá lo que busca.
-
-En el **`UnityEventAction`** de `Avance_Reto2`, campo **`Exposed Event`**, pulse **+**:
-
-- **Object**: arrastre `Avance_Reto2`.
-- **Function**: **`AvanceEnGrupo → RegistrarAnuncio ()`**.
-- Desplegable izquierdo en **Runtime Only**.
-
-### 3.6 El fundido y lo que se enciende al llegar
-
-En el componente **`Avance en grupo`** de `Avance_Reto2`:
-
-| Campo | Orden | Object | Function | Argumento |
-|---|---|---|---|---|
-| **Antes del salto** | — | `Fundido` | `FundidoDePantalla.OscurecerAhora` | — |
-| **Después del salto** | 1 | `Canvas_Esc3` | `GameObject.SetActive` | **true** |
-| **Después del salto** | 2 | `Fundido` | `FundidoDePantalla.AclararAhora` | — |
-
-`AclararAhora` va la última, por lo mismo que en el reto 1: las entradas se ejecutan en orden y
-conviene que el lienzo ya esté encendido cuando la pantalla empiece a aclarar.
-
-La entrada de `Canvas_Esc3` la copia del `On Transition Complete` del `GestorCuestionario`,
-donde está hoy. **No la borre de allí todavía**: eso es la parte 7.
-
-### 3.7 Apuntar la salida del reto 2
-
-Seleccione **`Root/Planta_Piloto/Canvas_Cuestionario`** y, en su componente
-`GestorCuestionario`, rellene los dos campos:
-
-| Campo | Valor |
-|---|---|
-| **Reunion** | arrastre `Avance_Reto2` |
-| **Avance En Grupo** | arrastre `Avance_Reto2` |
-
-Con `Reunion` relleno, al terminar el cuestionario se convoca de inmediato y el participante
-camina hacia su marca mientras suena la locución de cierre; el salto espera a que termine.
-
-Mientras los dos campos estén vacíos, el cuestionario sigue teletransportando por su cuenta
-como hoy y avisa por consola cada vez.
-
-### 3.8 Comprobación
-
-Entre en **Play** y llegue hasta el final del cuestionario. La consola debe mostrar:
-
-```
-[ReunionEnElCentro] Convocado al puesto 0: marca Marca_Reto2_A.
-[ReunionEnElCentro] Anunciando el fin (ha pisado su marca).
-[AvanceEnGrupo] Anunciando fin de reto al resto de la sala.
-[AvanceEnGrupo] Han terminado 1 de 1. En la sala: ...
-[AvanceEnGrupo] Ejecutando el salto de grupo (están todos).
-```
-
-La segunda línea no debe aparecer hasta que la locución de cierre haya terminado, aunque usted
-ya esté sobre la marca.
-
-### 3.9 Hacia dónde miran al llegar
-
-**El salto de VIROO traslada pero no gira a nadie.** Su `TeleportAllAction` no tiene el campo
-`Apply Rotation` que sí tiene el componente `TeleportPoint`, y es coherente: girar a una persona
-sin girar la sala rompería la correspondencia entre su posición física y la virtual, que es
-justo la protección frente a choques. El código antiguo sí les giraba, con
-`rootJugador.Rotate`, y por eso antes aparecían mirando al sitio correcto.
-
-Como el salto es una traslación pura, **el ángulo al que miran sobre la marca es exactamente el
-que tendrán al llegar**. Así que se resuelve en la marca.
-
-En el componente **`Reunión en el centro`** de `Avance_Reto2`:
-
-| Campo | Valor |
-|---|---|
-| **Mirar Hacia** | arrastre **`Root/Planta_Piloto/Canvas_Esc3`** |
-| **Tolerancia De Giro** | 35 |
-
-Con eso no se anuncia el fin hasta que el participante esté sobre su marca **y** mirando hacia
-donde va a estar el splash. El ángulo objetivo se mide desde el **destino del salto**, no desde
-la marca, porque es desde allí desde donde van a ver el splash.
-
-**Seleccione el componente y mire la vista de escena:** sobre cada marca aparece ahora una
-flecha verde con la dirección exigida. Si apunta a un sitio raro, revise que `Destino` del
-`Avance en grupo` y `Mirar Hacia` son los correctos.
-
-**Póngale al participante algo que seguir.** El componente dispara `AlCambiarElGiro` con los
-grados que le faltan, positivo hacia la derecha. Conéctelo a una flecha o a un texto en el
-cartel de la marca. Sin nada visible, la persona no sabe que se le está pidiendo girar y se
-quedará quieta hasta que salte la espera máxima.
-
-En la consola, mientras esté mal orientado, verá una vez:
-
-```
-[ReunionEnElCentro] En la marca, pero mirando a 112° de lo que toca (tolerancia 35°).
-```
-
-> Lo mismo aplica al reto 1 si quiere controlar hacia dónde llegan a la planta piloto: asigne
-> `Mirar Hacia` en el `Avance_Reto1`. Ahí no lo ha reportado como problema, así que puede
-> dejarlo vacío y el giro no se comprueba.
+> **`soloReunir` y `avance` vacío es lo que la hace distinta.** Convoca, reparte
+> y se calla. No hay salto detrás porque el grupo ya ha llegado: el salto lo hizo
+> `Avance_Reto2` justo antes, y esta reunión solo los separa para que no se
+> amontonen en el punto de caída.
+>
+> **El orden del array no es A-B-C-D, y es deliberado.** Está como
+> **B, C, el padre, D**. Con ese reparto los cuatro andan 0,12 / 0,41 / 1,43 /
+> 1,96 m. Intercambiando los elementos 2 y 3 el que más anda sube a 2,16 m, así
+> que esto es mejor. Las dos únicas trayectorias que podrían cruzarse, la del
+> tercero y la del cuarto, se cruzan **más allá** del final del tramo del
+> tercero, así que dentro de lo que cada uno recorre no hay cruce.
+>
+> **`esperaMaxima` 20 está en observación.** Se fijó cuando el que más lejos
+> caía estaba a 0,21 m. Hoy el cuarto anda 1,96 m. Veinte segundos siguen
+> pareciendo de sobra, pero cronométrelo en la sala.
 
 ---
 
-## Parte 4 · El reinicio entre tandas
+## Parte 5 · `Reinicio_Experiencia`
 
-Esta es la parte que decide si el 29 sale. Hoy, para dejar la experiencia lista para la pareja
-siguiente, hay que cerrar la aplicación y relanzarla desde el Room Player. Veinte veces, cada
-una con su carga de escena, su emparejamiento de visores y su calibración.
+Ruta: **`Root/Reinicio_Experiencia`**. Cuatro componentes.
 
-Al terminar esta parte, el reinicio será un botón.
-
-### 4.1 Crear el objeto
-
-Sobre `Root`: clic derecho → **Create Empty**. Nómbrelo **`Reinicio_Experiencia`**.
-
-### 4.2 Las dos acciones de VIROO
-
-Con `Reinicio_Experiencia` seleccionado, **Add Component** y escriba en el buscador:
-
-1. **`UnityEventAction`** — `Exposed Event` vacío por ahora, `Menu Label` vacío,
-   `Persistence Type` en **None**, `Delay` en 0.
-2. **`TeleportAllAction`** — asignar `Teleport Position` a **`Root/RoomCenterStart`**, el
-   mismo punto de inicio del reinicio.
-
-> `Persistence Type` en **None** importa aquí más que en ningún otro sitio. Con otro valor,
-> VIROO recordaría que el reinicio se ejecutó y se lo reproduciría a quien entrase después a la
-> sesión: la pareja siguiente se reiniciaría sola a mitad del reto 1.
-
-### 4.3 La foto de la escena
-
-**Add Component** → **`ViroLab/Multiusuario/Foto de la escena`**.
-
-| Campo | Valor |
-|---|---|
-| **Raíces** | `Size` = **1**. Elemento 0: arrastre **`Root`** |
-| **Incluir componentes** | **marcado** |
-| **Log** | marcado |
-
-> **Con `Root` basta.** Comprobé la escena: es el único objeto en la raíz y lleva 688 objetos
-> dentro, incluido `_SimDashboard`, que no está suelto sino colgando de
-> `Root/Planta_Piloto/`, dentro del televisor. Si en una versión anterior de esta guía leyó que
-> había que añadir `_SimDashboard` aparte, era un error mío: añadirlo no rompe nada, pero
-> sobra.
-
-**Por qué este componente existe.** Inspeccionando la escena encontré tres componentes que se
-desactivan a sí mismos al usarse: el lavamanos, el maniquí y el casillero `locker room (3)`
-llaman a `set_enabled(false)` sobre su propio componente de interacción al completarse. Sin
-devolverlos, **la segunda pareja del día entraría y no podría hacer clic en nada**.
-
-La alternativa era que usted enumerase a mano esos tres componentes más los siete lienzos que
-cambian de estado: diez entradas que hay que mantener al día cada vez que se toque la escena, y
-la que se olvide es un fallo que no aparece hasta la tanda siguiente. En vez de eso, el
-componente fotografía el estado de todo en `Awake` y lo devuelve al reiniciar.
-
-Es seguro porque guarda referencias a los objetos que existían en ese momento, que son los que
-trae la escena guardada. **Los jugadores de VIROO se instancian después**, así que nunca entran
-en la foto ni se tocan al restaurar.
-
-### 4.4 El orquestador
-
-**Add Component** → **`ViroLab/Multiusuario/Reinicio de la experiencia`**.
-
-| Campo | Valor |
-|---|---|
-| **Aviso de reinicio** | arrastre el propio `Reinicio_Experiencia`; coge su `UnityEventAction` |
-| **Salto al inicio** | arrastre otra vez; coge su `TeleportAllAction` |
-| **Punto de inicio** | **`Root/RoomCenterStart`** |
-| **Duración fundido** | 0.8 |
-| **Margen tras el salto** | 0.5 |
-| **Margen antirrebote** | 3 |
-| **Al empezar el reinicio** | **vacío** |
-| **Al terminar el reinicio** | **vacío** |
-| **Log** | marcado |
-
-Los dos eventos se quedan vacíos a propósito: de los lienzos y los componentes ya se encarga la
-foto. Están ahí solo por si algún día hace falta algo más.
-
-`Punto de inicio` es `RoomCenterStart` porque ahí es donde cae el centro de la sala física al
-arrancar la experiencia. Devolver el grupo a ese punto es devolverlo al principio.
-
-### 4.5 Cerrar el circuito
-
-En el **`UnityEventAction`** de `Reinicio_Experiencia`, campo **`Exposed Event`**, pulse **+**:
-
-- **Object**: arrastre `Reinicio_Experiencia`.
-- **Function**: **`ReinicioDeExperiencia → ReiniciarAqui ()`**.
-- Desplegable izquierdo en **Runtime Only**.
-
-> Igual que en las partes 2 y 3: si `ReiniciarAqui` no aparece en el desplegable, es que falta
-> añadir el componente `Reinicio de la experiencia` del paso anterior.
-
-### 4.6 Comprobación
-
-Entre en **Play**, avance hasta el reto 2 o el 3, y con el juego corriendo seleccione
-`Reinicio_Experiencia` en la jerarquía. En el Inspector, en el menú de tres puntos del
-componente `Reinicio de la experiencia`, no hay botón: para probarlo sin haber montado aún el
-botón del moderador, lo más rápido es dejar esta comprobación para la parte 5 y probar las dos
-a la vez.
-
-Cuando lo dispare, la consola debe mostrar:
-
-```
-[ReinicioDeExperiencia] Difundiendo la petición de reinicio.
-[ReinicioDeExperiencia] Devolviendo la experiencia al punto de partida.
-[FotoDeLaEscena] Estado devuelto: N cambios deshechos.
-[ReinicioDeExperiencia] 17 componentes devueltos a su estado inicial.
-[ReinicioDeExperiencia] Listo para la tanda siguiente.
-```
-
-Y en la escena:
-
-| Qué mirar | Cómo debe quedar |
-|---|---|
-| Lienzos | `Canvas_Esc1` encendido; `Canvas _Esc2`, `Canvas_Esc3`, `Canvas_Cuestionario` y `Canvas_VideoEsc3` apagados |
-| Casilleros | como al empezar |
-| Lavamanos y maniquí | **vuelven a responder al clic** |
-| Cuestionario | otra vez en la pantalla de bienvenida, sin preguntas respondidas |
-| Simulador 2D | apagado, con el cartel de EMPEZAR delante |
-| Sonido | silencio; ninguna locución ni efecto del recorrido anterior |
-| Puerta | cerrada |
-
-El «17 componentes» de la consola es el número que debe salir: son los que saben reiniciarse
-solos. Si sale menos, algo no se está encontrando y conviene mirarlo antes del 29.
-
-## Parte 5 · El mando del moderador
-
-Los controles que usted va a usar el 29: reiniciar para la tanda siguiente y desatascar un
-grupo que se quede parado.
-
-**Por teclado, no con un botón en la escena.** Son veinte tandas: un botón dentro del mundo
-virtual obliga a buscarlo, apuntarlo y pulsarlo veinte veces, y además queda al alcance de los
-estudiantes. Una combinación de teclas no está en ninguna parte del mundo virtual, no se puede
-pulsar por accidente desde un visor, y usted la tiene siempre disponible.
-
-Da igual desde qué cliente la pulse: **el reinicio se difunde por la red de VIROO** y llega a
-los dos visores.
-
-### 5.1 Crear el objeto
-
-Sobre `Root`: clic derecho → **Create Empty**. Nómbrelo **`Mando_Moderador`**.
-
-### 5.2 Añadirle el componente
-
-**Add Component** → **`ViroLab/Multiusuario/Mando del moderador`**.
-
-**No hace falta rellenar nada.** Los tres campos de arriba se buscan solos en la escena: el
-`ReinicioDeExperiencia`, todos los `AvanceEnGrupo` y todas las `ReunionEnElCentro`. Déjelos
-vacíos salvo que quiera limitar sobre cuáles actúa.
-
-Los valores por defecto son:
-
-| Campo | Valor | Qué hace |
+| Componente | Campo | Valor |
 |---|---|---|
-| **Tecla De Reinicio** | `R` | Reinicia para la tanda siguiente |
-| **Tecla De Avance Forzado** | `F` | Hace avanzar al grupo sin esperar a nadie |
-| **Tecla De Reunion Forzada** | `G` | Da por buena la reunión sin pisar la marca |
-| **Exigir Ctrl Y Mayusculas** | marcado | **Déjelo así.** Sin eso, una tecla suelta reinicia la sesión |
-| **Confirmacion Doble** | marcado | El reinicio pide la combinación dos veces |
-| **Ventana De Confirmacion** | 4 | Segundos para confirmar |
+| `UnityEventAction` | `Exposed Event` | `Reinicio_Experiencia` → `ReinicioDeExperiencia.ReiniciarAqui()` |
+| `TeleportAllAction` | `teleportPosition` | `Root/RoomCenterStart` (−2,08 · 0 · −7,26) |
+| `FotoDeLaEscena` | `raices` | `[Root]` |
+| | `incluirComponentes` | ✔ |
+| `ReinicioDeExperiencia` | `avisoDeReinicio` | el `UnityEventAction` de este objeto |
+| | `saltoAlInicio` | el `TeleportAllAction` de este objeto |
+| | `puntoDeInicio` | `Root/RoomCenterStart` |
+| | `duracionFundido` | 0,8 |
+| | `margenTrasElSalto` | 0,5 |
+| | `margenAntirrebote` | 3 |
 
-Los atajos quedan, entonces:
+> **`incluirComponentes` marcado es lo que hace que el reinicio sirva.** En
+> `Awake`, `FotoDeLaEscena` guarda el `activeSelf` de unos 2.500 objetos **y el
+> `enabled` de unos 700 componentes**. Sin eso, los casilleros y el maniquí
+> seguirían deshabilitados en la tanda siguiente: se apagan a sí mismos al
+> pulsarlos (`set_enabled(false)` sobre su propio `XRSimpleInteractable`), y nada
+> más volvería a encenderlos.
+>
+> Lo mismo vale para el signo de interrogación del logo del reto 1, que se apaga
+> al consultarlo: la foto lo devuelve.
+
+---
+
+## Parte 6 · `Mando_Moderador`
+
+Ruta: **`Root/Mando_Moderador`**. Un solo componente, `MandoDelModerador`.
+
+| Campo | Valor |
+|---|---|
+| `reinicio` | **vacío** |
+| `avances` | **vacío** |
+| `reuniones` | **vacío** |
+| `teclaDeReinicio` | `R` |
+| `teclaDeAvanceForzado` | `F` |
+| `teclaDeReunionForzada` | `G` |
+| `exigirCtrlYMayusculas` | ✔ |
+| `confirmacionDoble` | ✔ |
+| `ventanaDeConfirmacion` | 4 |
+
+> **Los tres campos vacíos están bien así.** `Awake()` los rellena solo:
+> `FindFirstObjectByType` para el reinicio y `FindObjectsByType` con
+> `FindObjectsInactive.Include` para los otros dos
+> (`MandoDelModerador.cs:80-86`). Dejarlos vacíos evita que se queden apuntando
+> a un objeto borrado.
+>
+> Al arrancar escribe en consola: `[MandoDelModerador] Listo. N avance(s) y
+> M reunión(es) bajo control.` **Debe decir 2 avances y 3 reuniones.** Si dice
+> 0, no encuentra los objetos y ningún atajo funcionará.
+
+### 6.1 Los atajos, y su límite
 
 | Atajo | Qué hace |
 |---|---|
-| **Ctrl + Mayús + R**, dos veces | Reinicia la experiencia |
-| **Ctrl + Mayús + F** | Avance forzado |
-| **Ctrl + Mayús + G** | Reunión dada por buena |
+| **Ctrl+Mayús+F** | fuerza el avance del grupo |
+| **Ctrl+Mayús+G** | da la reunión por buena |
+| **Ctrl+Mayús+R** | reinicia para la tanda siguiente; **pide la combinación dos veces**, con 4 s de margen |
 
-### 5.3 Ver la confirmación en pantalla (opcional, pero recomendado)
-
-El reinicio pide la combinación **dos veces**, porque reiniciar por error a mitad de una tanda
-cuesta la tanda entera y con cuarenta estudiantes citados eso no se recupera. Entre la primera
-y la segunda pulsación tiene 4 segundos.
-
-Si quiere verlo sin mirar la consola, conecte los dos eventos del componente a un texto en su
-pantalla:
-
-| Evento | Para qué |
-|---|---|
-| **Al Pedir Confirmacion** | mostrar «pulsa otra vez para reiniciar» |
-| **Al Cancelarse** | ocultarlo |
-
-Si no conecta nada, el aviso sale igualmente en la consola:
-
-```
-[MandoDelModerador] ¿Reiniciar para la tanda siguiente? Repite la combinación en menos de 4 s.
-```
-
-### 5.4 Comprobación conjunta de las partes 4 y 5
-
-Al entrar en **Play**, lo primero que debe ver en la consola es el resumen de lo que el mando
-tiene bajo control:
-
-```
-[MandoDelModerador] Listo. 2 avance(s) y 2 reunión(es) bajo control.
-   Reinicio: Ctrl+Mayús+R · Avance forzado: Ctrl+Mayús+F · Reunión forzada: Ctrl+Mayús+G
-```
-
-Si dice **0 avance(s)**, es que no encuentra los `Avance_Reto1` y `Avance_Reto2`.
-
-Ahora avance hasta el reto 2 o el 3 y pulse **Ctrl+Mayús+R dos veces**. Debe salir:
-
-```
-[ReinicioDeExperiencia] Difundiendo la petición de reinicio.
-[ReinicioDeExperiencia] Devolviendo la experiencia al punto de partida.
-[FotoDeLaEscena] Estado devuelto: N cambios deshechos.
-[ReinicioDeExperiencia] 17 componentes devueltos a su estado inicial.
-[ReinicioDeExperiencia] Listo para la tanda siguiente.
-```
-
-Y en la escena:
-
-| Qué mirar | Cómo debe quedar |
-|---|---|
-| Lienzos | `Canvas_Esc1` encendido; `Canvas _Esc2`, `Canvas_Esc3`, `Canvas_Cuestionario` y `Canvas_VideoEsc3` apagados |
-| Casilleros | como al empezar |
-| **Lavamanos y maniquí** | **vuelven a responder al clic** |
-| Cuestionario | otra vez en la bienvenida, sin preguntas respondidas |
-| **Tablero del simulador 2D** | **apagado**, con el cartel de EMPEZAR delante |
-| Sonido | silencio |
-| Puerta | cerrada |
-
-Las dos filas en negrita son las que fallarían sin este trabajo: el lavamanos y el maniquí se
-desactivan solos al usarse, y el tablero se oculta en `Start`, que corre después de que la foto
-guarde el estado.
-
-## Parte 6 · La prueba, con dos visores
-
-En este orden. Si algo falla, pare ahí y avíseme antes de seguir.
-
-| # | Qué hacer | Qué tiene que pasar |
-|---|---|---|
-| 1 | Terminar el reto 1 | Aparece el aviso y **en cada visor se resalta una marca distinta** |
-| 2 | Que los dos pisen su marca | Saltan **a la vez** y siguen a 2 m el uno del otro |
-| 3 | Ya en el reto 2, que uno camine de espaldas hacia el otro | **Suena el aviso y aparece el anillo rojo** |
-| 4 | En el simulador, operar deprisa | **Ninguna frase se corta a media palabra** |
-| 5 | Pulsar el botón del moderador | Vuelven los dos al inicio: casilleros llenos, cuestionario sin empezar, simulador apagado, **y el lavamanos y el maniquí vuelven a responder al clic** |
-| 6 | Repetir la experiencia entera sin cerrar la aplicación | Funciona igual que la primera vez |
-
-**El punto 3 es el que decide si podemos pasar de dos estudiantes.** Es la única comprobación
-que no puedo hacer yo: solo se resuelve en la sala.
-
-**El punto 6, cronométrelo.** Ese número, dividiendo los 480 minutos útiles de la jornada, dice
-cuántas tandas caben de verdad el día 29.
+> # ⚠️ Solo funcionan desde el PC
+>
+> `MandoDelModerador.Update()` empieza con `if (t == null) return;`, con el
+> comentario «sin teclado (visor autónomo) no hay nada que leer». Sin teclado no
+> lee nada. **Quien modere tiene que estar en el ordenador durante toda la
+> sesión**, nunca dentro de un visor.
+>
+> Desde el 4 de diciembre esto ya no es la única red: `avisoDeAtasco` y
+> `esperaAbsoluta` cubren el caso de que nadie termine. Pero el atajo sigue
+> siendo lo único que desatasca **al momento**, sin esperar los cinco minutos.
 
 ---
 
-## Parte 7 · Lo que se retira, y solo después de la parte 6
+## Parte 7 · Los guiones de pasos
 
-**No haga nada de esto antes de haber pasado la prueba.** Mientras tanto, los caminos antiguos
-son la red de seguridad.
+Tres objetos bajo `Root`, un `GuionDePasos` cada uno.
 
-| Qué | Dónde | Cómo |
-|---|---|---|
-| El teletransporte individual | `Lavamanos` → `FadeOutVR` | Borrar las cuatro entradas de `On Teletransporte Ejecutado` (ya están copiadas en el avance) |
-| El teletransporte individual | `Canvas_Cuestionario` → `GestorCuestionario` | Borrar la entrada de `On Transition Complete` |
-| Los destinos separados | `Root/Planta_Piloto/Punto_Inicio_Escena3/` hijos **`_B`**, **`_C`**, **`_D`** | Borrar los tres objetos |
-| El componente entero | `Root/Ajuste_DestinosEscena3` | Borrar el objeto |
+| | `Guion_Reto1` | `Guion_Reto2` | `Guion_Reto3` |
+|---|---|---|---|
+| `titulo` | ZONA DE ALISTAMIENTO | PLANTA PILOTO | SIMULADOR HTST |
+| pasos | 5 | 4 | 3 |
+| `empezarOculto` | ✘ | ✔ | ✔ |
+| `cumplirMarcaLosAnteriores` | **✔** | ✘ | ✔ |
+| `segundosAntesDeOcultar` | 4 | 2 | 2 |
+| `ancla` | vacío | vacío | `_SimDashboard` + (2,75 · 0,80 · −1,00) |
+| `colocacion` | `FijoMirandoAlUsuario` en los tres |
 
-Los tres puntos `_B`, `_C` y `_D` son los destinos separados que repartían a cada participante
-a un sitio distinto. Eso es exactamente lo contrario de lo que exige una sala compartida, y es
-la causa de que el aviso de proximidad no funcione.
+### 7.1 Quién cumple cada paso
 
-Cuando los haya borrado, dígamelo y limpio el código que los usaba.
+**`Guion_Reto1`** — los cinco pasos tienen dueño desde el 4 de diciembre:
+
+| Paso | Lo cumple |
+|---|---|
+| 0 · reproduce el vídeo | `Smart led TV/Youtube Logo` → `Cumplir(0)` |
+| 1 · acércate a las gafas y haz clic | `Logo proyecto 3D` → `Cumplir(1)` |
+| 2 · guarda objetos personales | `Lockers/locker room (3)` → `Cumplir(2)` |
+| 3 · equipa dotación | `Vitrina/Maniqui` → `Cumplir(3)` |
+| 4 · higieniza manos y botas | `Lavamanos` → `Cumplir(4)` |
+
+> **El paso 1 no lo cumplía nadie hasta el 4 de diciembre**, y no se notaba
+> porque `cumplirMarcaLosAnteriores` lo marcaba solo al abrir el casillero: se
+> daba por hecho sin que el estudiante hubiera podido hacerlo. `Logo proyecto 3D`
+> no tenía ni `BoxCollider` ni `XRSimpleInteractable`, así que el rayo lo
+> atravesaba.
+
+**`Guion_Reto2`**:
+
+| Paso | Lo cumple |
+|---|---|
+| 0 · revisa el carrusel hasta el último slide | `Canvas_carrusel` → `ControladorCarrusel.AlLlegarALaUltima` |
+| 1 · recorre el pasteurizador 3D | `Guia_Numerica` → `AlCompletarElRecorrido` |
+| 2 · abre el cuestionario en el logo | `Logo proyecto 3D (Esc2)` |
+| 3 · responde las cinco preguntas | `Canvas_Cuestionario` → `GestorCuestionario.OnTransitionComplete` **y además** `Avance_Reto2.DespuesDelSalto` |
+
+> **El paso 3 tiene dos dueños y no es un descuido.** Lo normal es que lo cumpla
+> el cuestionario al terminarlo. La segunda llamada, desde el salto al reto 3,
+> es el cinturón: si el grupo avanza por el tope de espera sin haber cerrado el
+> cuestionario, el paso no se queda sin marcar.
+
+**`Guion_Reto3`**:
+
+| Paso | Lo cumple |
+|---|---|
+| 0 · mira el vídeo del procedimiento | `Manager_Escena3` → `GestorEscena3.AlDarPorVistoElVideo` |
+| 1 · pulsa EMPEZAR en el simulador | `_SimDashboard/_StartOverlay` → `AlPulsarEmpezar` |
+| 2 · procesa un lote hasta vaciar el tanque | `Simulador` → `PasteurizerSimEngine.AlCerrarElLote` |
 
 ---
 
-## Anexo A · Mapa de la escena, tal como está hoy
+## Parte 8 · La comprobación en Play
 
-Leído del archivo de escena, no de memoria.
+Antes del laboratorio, con el editor en Play y un solo cliente. No necesita
+visor.
 
-| Objeto | Estado al arrancar | Qué es |
-|---|---|---|
-| `Root/RoomCenterStart` | activo | Centro de la sala física, en (-2.08, 0, -7.26) |
-| `Root/Planta_Piloto/Canvas_Esc1` | **activo** | Lienzo del reto 1 |
-| `Root/Planta_Piloto/Canvas _Esc2` | apagado | Lienzo del reto 2 (**ojo al espacio en el nombre**) |
-| `Root/Planta_Piloto/Canvas_Esc3` | apagado | Lienzo del reto 3 |
-| `Root/Planta_Piloto/Canvas_Cuestionario` | apagado | El cuestionario |
-| `Root/Planta_Piloto/Canvas_VideoEsc3` | apagado | El vídeo del reto 3 |
-| `Root/Planta_Piloto/Canvas_carrusel` | **activo** | El carrusel interactivo |
-| `Root/Planta_Piloto/Lavamanos` | activo | `ValidadorSecuencia` + `FadeOutVR` |
-| `Root/Planta_Piloto/Vitrina/Maniqui` | activo | `ValidadorSecuencia` |
-| `Root/Planta_Piloto/Bisagra_Puerta` | activo | `ControladorPuerta` |
-| `Root/Planta_Piloto/Manager_Escena3` | activo | `GestorEscena3` |
-| `Root/Planta_Piloto/Punto_Destino_Planta` | activo | Destino del reto 1 |
-| `Root/Planta_Piloto/Punto_Inicio_Escena3` | activo | Destino del reto 3 |
-| `Root/Ajuste_DestinosEscena3` | activo | **A retirar** |
-| `_SimDashboard` | activo | Tablero del simulador 2D, **en la raíz, no dentro de `Root`** |
+- [ ] **8.1** En consola, al arrancar: `[MandoDelModerador] Listo. 2 avance(s) y
+      3 reunión(es) bajo control.`
+- [ ] **8.2** En consola, al arrancar: `[FotoDeLaEscena] Guardados … objetos y …
+      componentes como estado de partida.` El segundo número **no puede ser 0**.
+- [ ] **8.3** En consola, al arrancar: la red de seguridad del reto 1 se arma.
+      La del reto 2 **no**, hasta que se salte.
+- [ ] **8.4** Seleccione cada una de las tres reuniones y mire los gizmos
+      naranjas. Ninguna línea por debajo de 0,90 m.
+- [ ] **8.5** Haga el reto 1 entero con el ratón: vídeo, gafas, casillero,
+      maniquí, lavamanos. Los cinco pasos del panel tienen que ir marcándose.
+- [ ] **8.6** Ctrl+Mayús+R dos veces: todo vuelve al estado de partida,
+      casilleros y maniquí incluidos, y el signo de interrogación reaparece.
+- [ ] **8.7** Cero errores en consola al terminar.
+
+---
+
+## Anexo A · Lo que decía la versión de noviembre y ya no era cierto
+
+Se corrigió el 4 de diciembre comparando el documento con la escena. Vale la
+pena leerlo: es el mismo patrón que apareció en la Parte 2 del bloque A y en la
+auditoría de cierre.
+
+| Decía | Es |
+|---|---|
+| «Quedarán **cinco** entradas» en `Después del salto` de `Avance_Reto1` | **ocho** |
+| «El `Margen antes del salto` de **2 segundos**» | **1** |
+| Marcas: duplicar hasta tener **dos** por reunión | **cuatro** en cada una de las tres |
+| `A-B-C-D` en el array, siempre | cierto en los dos avances; en `Reunion_Llegada_Reto3` es **B, C, padre, D**, y es mejor así |
+| Nada sobre `avisoDeAtasco`, `esperaAbsoluta` ni `armarAlEmpezar` | existen desde el 4 de diciembre, en 120 / 300 |
+| Nada sobre `mirarHacia` de `Avance_Reto1` | apunta a `Canvas _Esc2` desde el 3 de diciembre |
+| Nada sobre los guiones de pasos ni el conteo de lotes | existen y están cableados |
+
+Y lo que **sí** seguía siendo cierto, que es la mitad del valor de la guía
+vieja: que `TeleportAllAction` no expone eventos ni rota a nadie, que el
+`UnityEventAction` es lo que difunde por red, que el orden del array reparte por
+índice, y que `AclararAhora` tiene que ir después del cambio de lienzo.
 
 ---
 
 ## Anexo B · Si algo no sale
 
-| Síntoma | Causa probable |
+| Síntoma | Dónde mirar |
 |---|---|
-| «No hay acción de difusión asignada» en la consola | Falta el `UnityEventAction` en el campo `Anuncio de fin` o `Aviso de reinicio` |
-| «Falta el TeleportAllAction» | Falta el componente en el objeto, o el campo `Salto de grupo` / `Salto al inicio` sin asignar. **Si sale este error, la difusión por red ya funcionó**: el aviso salió, viajó y volvió |
-| «Avance individual: no hay AvanceEnGrupo asignado» | Falta rellenar el campo `avanceEnGrupo` de `FadeOutVR` o `GestorCuestionario`. **No es un error**: avisa de que todavía va por el camino antiguo |
-| El grupo salta dos veces | Los dos clientes están ejecutando el teletransporte. Avíseme: es un fallo del reparto de turnos |
-| Tras el reinicio no se puede hacer clic en el lavamanos | Falta la `Foto de la escena`, o le falta alguna raíz, o `Incluir componentes` está desmarcado |
-| Tras el reinicio el tablero del simulador sigue encendido | Falta `_SimDashboard` en las raíces de la foto |
-| El aviso de reunión no espera a nada | Faltan las marcas, o el `Radio` es enorme |
-| «Falta el AvanceEnGrupo: el grupo no avanzará» | Está sin asignar el campo `Avance` de la `Reunión en el centro`, y tampoco hay un `AvanceEnGrupo` en ese objeto. **Si sale este error, lo demás funcionó**: la reunión convocó, asignó marca y detectó la llegada |
-| En el editor la marca se da por pisada al instante | Normal. Sin visor, la cámara arranca cerca del centro de la sala, que es donde están las marcas. La prueba de verdad es con los visores |
-
-Cualquier cosa que no encaje con esto, pásemela con la línea de consola y la miro.
+| El grupo no avanza aunque todos terminen | ¿`esperarATodos` marcado y `participantesEsperados` en 0? ¿Llega `RegistrarAnuncio` al `Exposed Event`? |
+| Avanza con uno solo | el `UnityEventAction` no está difundiendo: compruebe que `anuncioDeFin` apunta a él |
+| Saltan a oscuras y la pantalla no aclara | la entrada de `AclararAhora` se ha movido o se ha borrado |
+| Se atascan mirando casi bien | `toleranciaDeGiro`, 35° hoy; súbalo antes que bajar la exigencia |
+| La segunda tanda empieza con los casilleros apagados | `incluirComponentes` de `FotoDeLaEscena` desmarcado |
+| Los atajos no responden | ¿está en el PC y no en un visor? ¿la consola dijo 2 avances y 3 reuniones? |
+| El panel de pasos no aparece en el reto 2 o 3 | `empezarOculto` está marcado a propósito; lo enciende `Mostrar()` |

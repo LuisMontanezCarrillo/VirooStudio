@@ -69,10 +69,33 @@ ahorra trabajo: el mando del moderador sí funciona.
 | 5 | Audio: el ruido tapa la explicación | ✅ en código | los tres vídeos en modo Direct, apartado 3.4 |
 | 6 | Los botones no se leían como botones | ✅ en código | menú 13 + Ctrl+S + las siete comprobaciones en Play |
 | 7 | Guía numérica | ✅ en código | — |
-| 8 | El tablero es grupal | ⬜ **sin tocar en la escena** | crear `ConteoDeLotes` y asignar las etiquetas, apartado 5.3 |
+| 8 | El tablero es grupal | ✅ y **verificado en la escena** el 4 de diciembre | `Root/ConteoDeLotes` existe con `ConteoDeLotes` + `UnityEventAction`, y las tres etiquetas del tablero están asignadas |
 | 9 | Sin reinicio entre parejas | ✅ y **verificado en la escena** | — |
-| 10 | Logos sin interacción | 💬 a propósito | — |
-| 11 | Una molestia intensa sobre once | ⬜ | nada limita la duración |
+| 10 | Logos sin interacción | ❌ **esta fila estaba mal; era un fallo real** | Corregido el 4 de diciembre. Ver la nota de abajo |
+| 11 | Una molestia intensa sobre once | ⬜ | nada limita la duración total |
+
+> **La observación 10 la di por buena y no lo era.** Aquí decía «a propósito»,
+> apoyándome en una nota de la lista de agosto que dice que los dos canvas
+> informativos de los logos 3D no llevan raycaster XR porque no tienen botones.
+> Esa nota habla del **canvas**, y yo la extendí al **objeto**, que es otra cosa.
+>
+> El 4 de diciembre Luis probó a hacer clic en las gafas del reto 1 y no pasaba
+> nada. `Root/Planta_Piloto/Logo proyecto 3D` no tenía ni `BoxCollider` ni
+> `XRSimpleInteractable`, mientras que su gemelo de escena 2, el mismo modelo,
+> sí los tiene. El rayo lo atravesaba. Y el objeto ya traía puesto todo lo que
+> debía ocurrir al pulsarlo —el canvas con la ficha «Reto 1 (3 puntos clave)» y
+> el `AudioSource` con `VOff2_InstruccionReto`— sin que nadie lo encendiera.
+>
+> Encima faltaba el paso 1 del guion: `Guion_Reto1` tiene cinco pasos y solo
+> cuatro los cumplía alguien. El índice 1, «Acércate a las gafas RV y haz clic»,
+> no lo cumplía nada, y `cumplirMarcaLosAnteriores` lo marcaba solo al abrir el
+> casillero. El paso se daba por hecho sin que el estudiante hubiera podido
+> hacerlo, y por eso el letrero parecía ir bien.
+>
+> O sea que quien lo reportó en septiembre tenía razón y esta auditoría lo
+> descartó. Arreglado y comprobado en Play; además se encendió el signo de
+> interrogación que flota sobre el logo, que estaba apagado y es lo que avisa de
+> que ahí hay algo que consultar.
 
 ---
 
