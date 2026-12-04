@@ -90,6 +90,53 @@ namespace ViroLab.Multiusuario
                  "conviene que no sea largo. Pon 0 para esperar sin límite.")]
         public float esperaMaxima = 45f;
 
+        [Header("Red de seguridad si NADIE termina")]
+        // El tope de arriba cuenta desde el PRIMER anuncio, asi que no cubre el
+        // caso de que no haya ninguno: si los cuatro se atascan, o si se rompe el
+        // evento que marca el reto como terminado, Update() se sale por su primera
+        // linea para siempre y el grupo espera indefinidamente. Hasta ahora lo
+        // unico que lo rompia era el avance forzado del moderador, y ese solo
+        // funciona desde el cliente de escritorio, porque MandoDelModerador.Update
+        // se sale en cuanto no hay teclado.
+        //
+        // POR QUE HAY QUE ARMARLA Y NO VALE CONTAR DESDE Awake: los objetos de los
+        // dos avances estan activos desde que carga la escena, los dos a la vez.
+        // Un reloj que arrancase solo haria vencer el tope del reto 2 durante el
+        // reto 1 y mandaria al grupo a la escena 3 sin haber hecho ninguno de los
+        // dos. Hace falta un instante que signifique "este reto es el que se esta
+        // jugando ahora", y ese instante lo da el cable.
+        //
+        // Los dos umbrales a cero de fabrica: sin cablear nada, el comportamiento
+        // es exactamente el de antes de que esto existiera.
+
+        [Tooltip("Segundos desde que se arma la red SIN QUE NADIE haya terminado, " +
+                 "tras los cuales se avisa por consola y se dispara «Al Parecer " +
+                 "Atascado». NO mueve a nadie: es para que quien modera se entere " +
+                 "con margen para actuar. Cero para no avisar.")]
+        public float avisoDeAtasco = 0f;
+
+        [Tooltip("Segundos desde que se arma la red SIN QUE NADIE haya terminado, " +
+                 "tras los cuales el grupo avanza igualmente. Conviene que sea " +
+                 "holgado y bastante mayor que el aviso: si se queda corto, un " +
+                 "grupo lento pierde el reto sin que nadie haya hecho nada mal, y " +
+                 "saltarse un reto en silencio es peor que un atasco, porque el " +
+                 "atasco al menos se ve. Cero para no avanzar nunca por este " +
+                 "motivo.")]
+        public float esperaAbsoluta = 0f;
+
+        [Tooltip("Marcado: la red se arma al cargar la escena. Es para el PRIMER " +
+                 "reto, que no tiene salto anterior del que colgarse. Ojo: entonces " +
+                 "el reloj incluye lo que dure la presentación antes de que el reto " +
+                 "empiece de verdad, asi que el tope tiene que ser generoso.\n\n" +
+                 "Para los demas retos se deja SIN marcar y se arma con el cable: " +
+                 "«Después Del Salto» del avance anterior → «Armar La Red De " +
+                 "Seguridad» de este.")]
+        public bool armarAlEmpezar = false;
+
+        [Tooltip("Se dispara cuando se cumple el aviso de atasco. Úsalo para " +
+                 "enseñar algo en la sala a quien modera.")]
+        public UnityEvent AlParecerAtascado;
+
         [Header("Avisos para la interfaz")]
         [Tooltip("Se dispara en el cliente de quien acaba de terminar, mientras " +
                  "espera a los demás. Úsalo para mostrar «esperando al resto».")]
@@ -132,6 +179,8 @@ namespace ViroLab.Multiusuario
         private bool _yaSalto;
         private float _instanteDelPrimerAnuncio = -1f;
         private float _ultimaRevision;
+        private float _instanteDeArmado = -1f;   // -1 = la red no esta armada
+        private bool _yaAvisePorAtasco;
 
 
         // ================================================================
@@ -225,9 +274,79 @@ namespace ViroLab.Multiusuario
             if (!esperarATodos || _anuncios >= total) IntentarSaltar("están todos");
         }
 
+        /// <summary>
+        /// Arranca el reloj de la red de seguridad. Es lo que hay que enganchar al
+        /// «Después Del Salto» del avance ANTERIOR, porque es el momento en que el
+        /// grupo aterriza en este reto y, por tanto, el momento en que este reto
+        /// pasa a ser el que se está jugando.
+        ///
+        /// Llamarlo dos veces no reinicia el reloj: manda la primera vez, que es
+        /// la que de verdad marca el comienzo.
+        /// </summary>
+        public void ArmarLaRedDeSeguridad()
+        {
+            if (_yaSalto || _instanteDeArmado >= 0f) return;
+
+            _instanteDeArmado = Time.unscaledTime;
+            _yaAvisePorAtasco = false;
+
+            if (log && (avisoDeAtasco > 0f || esperaAbsoluta > 0f))
+                Debug.Log($"[AvanceEnGrupo] Red de seguridad armada: aviso a los " +
+                          $"{avisoDeAtasco:F0} s, avance a los {esperaAbsoluta:F0} s " +
+                          "si no termina nadie (0 = desactivado).", this);
+        }
+
+        private void Start()
+        {
+            // Solo el primer reto se arma solo: no hay salto anterior del que colgar
+            // el cable. Los demas lo dejan sin marcar, porque armarse al cargar la
+            // escena es exactamente el error que esta red tiene que evitar.
+            if (armarAlEmpezar) ArmarLaRedDeSeguridad();
+        }
+
+        /// <summary>
+        /// La red de seguridad. Solo actúa mientras NO haya un solo anuncio: en
+        /// cuanto alguien termina, el que manda es el tope de esperaMaxima de abajo,
+        /// y esto no vuelve a mirarse. Son dos mecanismos que no se pisan.
+        /// </summary>
+        private void VigilarElAtasco()
+        {
+            if (_instanteDeArmado < 0f) return;   // sin armar no hay red
+
+            float esperando = Time.unscaledTime - _instanteDeArmado;
+
+            if (!_yaAvisePorAtasco && avisoDeAtasco > 0f && esperando >= avisoDeAtasco)
+            {
+                _yaAvisePorAtasco = true;
+                Debug.LogWarning($"[AvanceEnGrupo] Llevan {esperando:F0} s y NADIE ha " +
+                                 "terminado este reto todavía. El tope normal no puede " +
+                                 "contar, porque cuenta desde el primer anuncio. " +
+                                 $"En la sala: {SesionViroo.Retrato()}. " +
+                                 (esperaAbsoluta > 0f
+                                    ? $"Si nadie termina, el grupo avanzará solo a los {esperaAbsoluta:F0} s."
+                                    : "Nadie va a avanzar solo: hace falta el avance forzado (Ctrl+Shift+F " +
+                                      "desde el cliente de escritorio)."), this);
+                AlParecerAtascado?.Invoke();
+            }
+
+            if (esperaAbsoluta <= 0f) return;
+            if (esperando < esperaAbsoluta) return;
+
+            Debug.LogWarning($"[AvanceEnGrupo] Se agotó el tope absoluto de {esperaAbsoluta:F0} s " +
+                             "sin que nadie haya terminado el reto. " +
+                             $"En la sala: {SesionViroo.Retrato()}. " +
+                             "El grupo avanza igualmente para no dejar la sesión colgada.", this);
+            IntentarSaltar("nadie terminó y venció el tope absoluto");
+        }
+
         private void Update()
         {
-            if (_yaSalto || _instanteDelPrimerAnuncio < 0f) return;
+            if (_yaSalto) return;
+
+            // Mientras no haya ni un anuncio, el tope de abajo no puede contar
+            // (cuenta desde el primero), asi que de este tramo se encarga solo la
+            // red de seguridad.
+            if (_instanteDelPrimerAnuncio < 0f) { VigilarElAtasco(); return; }
 
             // Se vuelve a mirar la cuenta, no solo al anunciar. Si alguien
             // abandona la sesion mientras el resto espera, el numero de
@@ -355,6 +474,13 @@ namespace ViroLab.Multiusuario
             _yaSalto = false;
             _instanteDelPrimerAnuncio = -1f;
             _ultimaRevision = 0f;
+
+            // La red tambien se desarma, o la tanda siguiente heredaria el reloj de
+            // la anterior y venceria antes de tiempo. El primer reto se rearma aqui
+            // mismo, porque su Start ya paso y no va a volver a pasar.
+            _instanteDeArmado = -1f;
+            _yaAvisePorAtasco = false;
+            if (armarAlEmpezar) ArmarLaRedDeSeguridad();
         }
 
     }

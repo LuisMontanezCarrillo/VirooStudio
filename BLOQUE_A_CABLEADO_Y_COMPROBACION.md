@@ -57,7 +57,7 @@ a quien entrara tarde a la sala, y se le añadió registro del binding original.
 
 ---
 
-# Parte 2 · A3, lo único que hay que cablear
+# Parte 2 · A3, la reunión de llegada al reto 3 (ya cableada: solo comprobar)
 
 ## Qué pasaba
 
@@ -77,8 +77,10 @@ demasiado lejos. Medido sobre la escena, el tablero queda **entre 0,72 m y
 **Solo Reunir**. Con ella marcada, la reunión no hace saltar a nadie: solo pide a
 cada uno que vaya a su marca y, al llegar, dispara **Al Terminar La Reunión**.
 
-**Qué va a cablear usted.** Una reunión de ese tipo en el destino del salto al
-reto 3, enganchada a lo que ocurre justo después de aterrizar.
+**Qué hay cableado.** Una reunión de ese tipo en el destino del salto al reto 3,
+enganchada a lo que ocurre justo después de aterrizar. **Ya está hecho**: cuando
+se escribió esta guía había que montarlo, y se montó. Lo que queda es comprobar
+que sigue en su sitio, y de eso van las comprobaciones de más abajo.
 
 **Por qué no cuesta tiempo.** Si nadie viene desviado, cada uno está ya sobre su
 marca al aterrizar y la reunión termina en el acto.
@@ -115,32 +117,46 @@ Fíjese en que **B, C y D son hijos del primero**. Hay que desplegar
 de este documento lo tenía mal.**
 
 `ReunionEnElCentro` reparte las marcas por orden: al primer participante le toca
-el elemento 0 del array, al segundo el 1. Con dos visores solo se usan los dos
-primeros. Así que el orden decide a dónde se le pide ir a cada uno.
+el elemento 0 del array, al segundo el 1, y así. Así que el orden decide a dónde
+se le pide ir a cada uno.
 
-Dónde aterriza cada participante, calculado sobre las posiciones reales de la
-escena:
+> **Cifras rehechas el 4 de diciembre de 2026.** Las de antes estaban calculadas
+> **para dos visores**, y además una de ellas dependía de `Marca_Reto2_B`, que se
+> movió 20 cm el 3 de diciembre para que el silo de leche cruda no tapara el
+> tablero. Las de abajo son para **cuatro** y con las posiciones de hoy.
 
-- En el reto 2 están sobre `Marca_Reto2_A` y `Marca_Reto2_B`, que están
-  desplazadas **1,02 m a la izquierda** y **0,69 m a la derecha** del punto que
-  ancla el salto.
-- El salto conserva esos desplazamientos, de modo que aterrizan **1,02 m a la
-  izquierda** y **0,69 m a la derecha** de `Punto_Inicio_Escena3`.
-- `Punto_Inicio_Escena3_B` está 0,90 m a la izquierda y `_C` 0,90 m a la derecha.
+Cómo se calcula: en el reto 2 cada uno está sobre su `Marca_Reto2_*`, desplazado
+respecto de `Punto_Destino_Planta`, que es donde aterrizó el grupo al llegar al
+reto 2. El salto conserva ese desplazamiento, así que se le suma a
+`Punto_Inicio_Escena3` para saber dónde cae cada uno.
 
-| Participante | Aterriza a | Punto más cercano | Distancia |
-|---|---|---|---|
-| Primero | 1,02 m a la izquierda | **`_B`** | **0,12 m** |
-| Segundo | 0,69 m a la derecha | **`_C`** | **0,21 m** |
+| Participante | Está sobre | Aterriza desplazado | Marca asignada | Tiene que andar |
+|---|---|---|---|---|
+| 1.º | `Marca_Reto2_A` | 1,02 m izq. | `_B` (elem. 0) | **0,12 m** |
+| 2.º | `Marca_Reto2_B` | 0,49 m der. | `_C` (elem. 1) | **0,41 m** |
+| 3.º | `Marca_Reto2_C` | 1,02 m izq., 1,00 m atrás | `Punto_Inicio_Escena3` (elem. 2) | **1,43 m** |
+| 4.º | `Marca_Reto2_D` | 0,49 m der., 1,00 m atrás | `_D` (elem. 3) | **1,96 m** |
 
-**Por eso los dos primeros elementos del array tienen que ser `_B` y `_C`.** Cada
-uno se encuentra ya prácticamente encima de su marca y la reunión termina sola.
+**Por qué este orden y no otro.** Los dos primeros aterrizan prácticamente encima
+de `_B` y `_C`, de modo que su reunión termina sola. Los dos últimos vienen de la
+fila de atrás del reto 2 y por eso tienen que caminar: eso es geometría, no un
+error de cableado, porque las cuatro marcas de llegada están casi en línea
+mientras las del reto 2 están en dos filas separadas 1 m.
 
-**Y por eso el orden obvio sería un error.** Si pusiera primero
-`Punto_Inicio_Escena3` y luego `_B`, al primero se le pediría caminar 1,02 m hacia
-la derecha y al segundo 1,59 m hacia la izquierda: **se cruzarían**, dos personas
-a ciegas dentro de sendos visores, que es exactamente lo que el diseño de marcas
-separadas existe para evitar.
+Se comprobó la única alternativa razonable —intercambiar los elementos 2 y 3— y
+sale **peor**: el tercero tendría que andar 2,16 m en vez de 1,43, y el máximo del
+grupo subiría de 1,96 m a 2,16 m. El orden actual es el mejor de los dos.
+
+**Y el orden obvio sería un error.** Si se pusiera primero `Punto_Inicio_Escena3`
+y luego `_B`, al primero se le pediría caminar 1,02 m hacia la derecha y al segundo
+1,59 m hacia la izquierda: **se cruzarían**, dos personas a ciegas dentro de sendos
+visores, que es exactamente lo que el diseño de marcas separadas existe para
+evitar.
+
+**Con el orden actual no se cruza nadie.** Los únicos dos recorridos que podrían
+cortarse son los del tercero y el cuarto, que van en diagonales opuestas; resueltas
+las dos rectas, se cortan **más allá del final** del recorrido del tercero, así que
+dentro de los tramos que cada uno recorre no hay cruce.
 
 Una salvedad honesta: este cálculo da por supuesto que el teletransporte de VIROO
 conserva el desplazamiento de cada persona respecto al punto que ancla el salto.
@@ -150,124 +166,130 @@ a cuántos metros de su marca está cada uno.
 
 ---
 
-## Los pasos
+## Las comprobaciones
 
-### Paso 0 · Preparar
+> ### ⚠️ ESTO YA NO HAY QUE CABLEARLO. NO LO CREE.
+>
+> **Esta parte decía «cree el objeto `Reunion_Llegada_Reto3`», y el objeto ya
+> existe.** Está en `Escena 1.unity`, línea **43757**, montado y enganchado. Se
+> reescribió el **4 de diciembre de 2026**, cuando la auditoría de cierre lo
+> detectó.
+>
+> **Si sigue los pasos en su versión antigua, crea un duplicado**: dos componentes
+> de reunión en lugar de uno, la reunión se convoca dos veces y el comportamiento
+> pasa a ser impredecible el día de la prueba.
+>
+> Lo que sigue es **la misma información convertida en comprobación**: los valores
+> son los que tiene que haber, de modo que sirve para verificar que nadie los ha
+> movido. Si alguno no cuadra, ahí está escrito cuál debe ser y por qué.
+
+### 0 · Preparar
 
 1. Abra Unity y cargue **`Assets/Scenes/Escena 1.unity`**.
 2. Abra la consola: menú **Window → General → Console**. Déjela visible.
 3. Compruebe que no hay errores rojos de compilación. Si los hay, pare y avíseme.
 
-### Paso 1 · Encontrar el sitio
+### 1 · Que el objeto está donde debe
 
-1. En la ventana **Hierarchy**, escriba `Avance_Reto2` en el buscador de arriba.
-2. Debe aparecer un objeto llamado **`Avance_Reto2`**, hijo de `Root`.
-3. Haga clic en él y mire el **Inspector**. Debe ver dos componentes:
-   **Reunión en el centro** y **Avance en grupo**.
+1. En la ventana **Hierarchy**, escriba `Reunion_Llegada_Reto3` en el buscador.
+2. Tiene que aparecer, como **hijo de `Avance_Reto2`**.
+3. Al seleccionarlo, el Inspector muestra **un** componente **Reunión en el
+   centro**, y solo uno.
 
-> **Si no aparece**, borre el texto del buscador y despliegue `Root` a mano. El
-> buscador de la jerarquía a veces no encuentra objetos desactivados.
+> **Si apareciera más de uno**, o hubiera dos objetos con ese nombre, alguien
+> siguió la versión antigua de esta guía. Deje uno y borre el resto: el bueno es el
+> que esté enganchado al evento del punto 3.
+>
+> **Si no apareciera nada**, borre el texto del buscador y despliegue `Root` →
+> `Avance_Reto2` a mano; el buscador de la jerarquía a veces no encuentra objetos
+> desactivados.
 
-4. Borre el texto del buscador antes de seguir, o no podrá arrastrar nada.
+4. Borre el texto del buscador antes de seguir.
 
-### Paso 2 · Crear el objeto nuevo
+> **Su posición da igual**, y por eso no se comprueba. Este componente no usa su
+> propia transformada para nada: solo mira las marcas que tiene asignadas.
+>
+> **Y tiene que estar en un hijo, no sobre `Avance_Reto2`.** Ese objeto ya tiene su
+> propia reunión, y además el componente busca un `AvanceEnGrupo` en su mismo
+> objeto y se lo asignaría solo. Aquí ese campo tiene que quedar vacío.
 
-1. Clic derecho sobre **`Avance_Reto2`** en la jerarquía.
-2. Elija **Create Empty**. Aparece un hijo llamado `GameObject`.
-3. Con él seleccionado, pulse **F2** y escríbale el nombre exacto:
+### 2 · Que los campos siguen bien
 
-   ```
-   Reunion_Llegada_Reto3
-   ```
+**2.1 · Marcas.** Es lo único delicado, y lo único que conviene mirar con calma.
 
-   Sin tildes y con guiones bajos, igual que el resto de la escena.
+Despliegue **Marcas**. Tiene que haber **cuatro**, en **este orden exacto**:
 
-> **Su posición da igual.** Este componente no usa su propia transformada para
-> nada: solo mira las marcas que le asigne. No hace falta que lo ponga en cero.
+| Hueco | Qué tiene que haber |
+|---|---|
+| `Element 0` | **`Punto_Inicio_Escena3_B`** |
+| `Element 1` | **`Punto_Inicio_Escena3_C`** |
+| `Element 2` | `Punto_Inicio_Escena3` (el padre) |
+| `Element 3` | `Punto_Inicio_Escena3_D` |
 
-### Paso 3 · Añadir el componente
+El orden no es cosmético y está explicado en la sección anterior:
+`ReunionEnElCentro` reparte por índice, así que el orden decide a quién se le pide
+ir a dónde. Un orden distinto hace que dos personas se cruzen a ciegas.
 
-1. Con `Reunion_Llegada_Reto3` seleccionado, en el Inspector pulse el botón
-   **Add Component**, abajo del todo.
-2. Escriba **`Reuni`** en el buscador. Escriba solo eso: si teclea la palabra
-   entera con tilde puede que no la encuentre.
-3. Elija **Reunión en el centro**. También puede llegar por el menú
-   **ViroLab → Multiusuario → Reunión en el centro**.
+> **Para verlos en la jerarquía**, despliegue `Root` → `Planta_Piloto` →
+> `Punto_Inicio_Escena3`: **B, C y D son hijos del primero**.
+>
+> **Si algún hueco dijera `None (Transform)`**, se perdió la referencia. Arrastre
+> el que falte desde la jerarquía, respetando el orden de la tabla.
 
-> **No lo añada sobre `Avance_Reto2` directamente.** Ese objeto ya tiene una
-> reunión, y además el componente busca un `AvanceEnGrupo` en su mismo objeto y
-> lo asignaría solo. Queremos que ese campo quede vacío, y por eso va en un hijo.
+**2.2 · El resto.**
 
-### Paso 4 · Rellenar los campos
-
-Rellénelos en este orden. Los que no aparecen en la tabla, déjelos como vengan.
-
-**4.1 · Marcas.** Es lo único delicado.
-
-1. Despliegue **Marcas** con la flechita.
-2. En **Size** escriba **4** y pulse Intro. Aparecen cuatro huecos, de
-   `Element 0` a `Element 3`.
-3. En la jerarquía, despliegue `Root` → `Planta_Piloto` → `Punto_Inicio_Escena3`
-   para ver sus tres hijos.
-4. Arrastre **en este orden exacto**:
-
-   | Hueco | Qué arrastrar |
-   |---|---|
-   | `Element 0` | **`Punto_Inicio_Escena3_B`** |
-   | `Element 1` | **`Punto_Inicio_Escena3_C`** |
-   | `Element 2` | `Punto_Inicio_Escena3` (el padre) |
-   | `Element 3` | `Punto_Inicio_Escena3_D` |
-
-   El orden está explicado arriba. **Los dos primeros son los que se usan con dos
-   visores**, y son `_B` y `_C`, no el padre.
-
-> **Compruébelo:** al soltar cada uno, el hueco debe mostrar el nombre del objeto
-> seguido de `(Transform)`. Si muestra `None (Transform)`, no se soltó dentro.
-
-**4.2 · El resto.**
-
-| Campo en el Inspector | Valor | Por qué |
+| Campo en el Inspector | Valor que debe tener | Por qué |
 |---|---|---|
 | **Radio** | `0.8` | El mismo que usan las otras dos reuniones |
-| **Mirar Hacia** | dejar **vacío** (`None`) | Ya llegan mirando bien: el salto no gira a nadie y en el reto 2 ya se les exigió la orientación |
-| **Esperar A Que Termine** | dejar **vacío** (`None`) | No hay locución que respetar al aterrizar |
+| **Mirar Hacia** | **vacío** (`None`) | Ya llegan mirando bien: el salto no gira a nadie y en el reto 2 ya se les exigió la orientación |
+| **Esperar A Que Termine** | **vacío** (`None`) | No hay locución que respetar al aterrizar |
 | **Espera Adicional** | `0` | |
 | **Caminar Mientras Habla** | **desmarcado** | No hay locución, así que no aplica |
-| **Avance** | dejar **vacío** (`None`) | Esta reunión no hace saltar a nadie. Si pone algo aquí, saltarán otra vez |
-| **Espera Maxima** | `20` | Como mucho están a 0,21 m. Veinte segundos es de sobra y evita atascar la sesión |
-| **Solo Reunir** | **MARCADO** | Es la casilla nueva. Sin ella el componente dará error por no tener Avance |
+| **Avance** | **vacío** (`None`) | Esta reunión no hace saltar a nadie. Si hubiera algo aquí, **saltarían otra vez** |
+| **Espera Maxima** | `20` | Veinte segundos para colocarse. Ver la nota de abajo: este valor se fijó cuando había dos visores |
+| **Solo Reunir** | **MARCADO** | Sin esto el componente da error por no tener Avance |
 | **Guia Automatica** | **marcado** | Es lo que dibuja el aro y el cartel |
 | **Log** | **marcado** | Déjelo encendido para la sesión en la sala |
 
-> **Si «Solo Reunir» no aparece**, Unity no ha recompilado. Vuelva a la ventana de
-> Unity y espere a que termine la barrita de abajo a la derecha.
+> **Sobre «Espera Maxima = 20».** Cuando se escribió ese valor había **dos**
+> visores, y el que más lejos aterrizaba quedaba a 0,21 m: veinte segundos
+> sobraban. Con **cuatro**, el tercero y el cuarto aterrizan en la fila de atrás y
+> tienen que caminar bastante más —ver la tabla de la sección anterior—. Sigue
+> pareciendo suficiente, pero es uno de los valores a mirar en la sala: si alguien
+> no llega a tiempo, la consola lo dice con *«Se agotaron los 20 s de espera a X m
+> de la marca»*, y ahí tiene el número exacto para subirlo con criterio.
+>
+> **Si «Solo Reunir» no apareciera**, Unity no ha recompilado. Vuelva a la ventana
+> de Unity y espere a que termine la barrita de abajo a la derecha.
 
-### Paso 5 · Engancharlo al salto
+### 3 · Que sigue enganchado al salto
 
-1. Seleccione otra vez **`Avance_Reto2`** en la jerarquía.
-2. En el Inspector busque el componente **Avance en grupo**.
-3. Baje hasta la sección **Avisos para la interfaz**. Dentro verá varios eventos;
-   el que buscamos es **`Despues Del Salto`**, el último de la lista.
-4. Pulse el botón **+** de ese evento. Aparece una fila con `None (Object)` a la
-   izquierda y un desplegable que dice `No Function` a la derecha.
-5. Arrastre **`Reunion_Llegada_Reto3`** desde la jerarquía hasta el hueco que dice
-   `None (Object)`.
-6. Abra el desplegable **`No Function`** y elija:
-   **`ReunionEnElCentro` → `Convocar ()`**.
-
-> **Ojo con el desplegable.** Aparecerán varias secciones: `GameObject`,
-> `Transform` y `ReunionEnElCentro`. Tiene que ser la de `ReunionEnElCentro`. Y
-> dentro, `Convocar ()`, no `Convocar` bajo el encabezado *Static Parameters*.
-
-7. La fila debe quedar leyéndose así:
+1. Seleccione **`Avance_Reto2`** en la jerarquía.
+2. En el Inspector, componente **Avance en grupo**, sección **Avisos para la
+   interfaz**, evento **`Despues Del Salto`**.
+3. Entre sus filas tiene que haber **una** que se lea exactamente así:
 
    ```
    Runtime Only  |  Reunion_Llegada_Reto3  |  ReunionEnElCentro.Convocar
    ```
 
-### Paso 6 · Guardar
+> **Verificado el 4 de diciembre** leyendo el archivo de escena: ese evento apunta
+> al `ReunionEnElCentro` de la línea 43789, que es el que está en
+> `Reunion_Llegada_Reto3` (línea 43757). Está bien.
+>
+> **Si esa fila faltara**, se repone así: **+** en el evento, arrastre
+> `Reunion_Llegada_Reto3` al hueco `None (Object)`, y en el desplegable
+> `No Function` elija **`ReunionEnElCentro` → `Convocar ()`**. Ojo: la sección de
+> `ReunionEnElCentro`, no las de `GameObject` ni `Transform`; y `Convocar ()`, no
+> `Convocar` bajo el encabezado *Static Parameters*.
+>
+> **Si hubiera dos filas con ese mismo `Convocar`**, la reunión se convoca dos
+> veces. Borre una.
 
-**Ctrl+S.** Si no guarda, nada de esto llega al build.
+### 4 · Guardar solo si ha cambiado algo
+
+Si no ha tenido que tocar nada, **no guarde**: así el archivo de escena no cambia y
+no aparece un diff que luego haya que explicar. Si repuso algún campo, **Ctrl+S**.
 
 ---
 
