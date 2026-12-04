@@ -27100,6 +27100,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 1745762421}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   m_SelectExited:
     m_PersistentCalls:
       m_Calls: []
@@ -35180,7 +35192,7 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 2b8629852a47387498ffaf004cc49cf4,
         type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -48427,6 +48439,12 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1734441613}
   m_CullTransparentMesh: 1
+--- !u!1 &1745762421 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 2b8629852a47387498ffaf004cc49cf4,
+    type: 3}
+  m_PrefabInstance: {fileID: 1217871856}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1748931562
 GameObject:
   m_ObjectHideFlags: 0
