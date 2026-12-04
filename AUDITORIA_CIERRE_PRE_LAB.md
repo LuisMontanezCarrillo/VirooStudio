@@ -56,7 +56,7 @@ ahorra trabajo: el mando del moderador sí funciona.
 |---|---|---|---|
 | `BLOQUE_B4`: «el compresor está instalado con Threshold −18, **Ratio 3**, Attack 10, Release 150, Make up +4» | ❌ Incorrecta en un dato | El efecto `Compressor` de Unity expone **cuatro** parámetros (`Threshold`, `Attack`, `Release`, `Make up gain`, líneas 198-205 del `.mixer`); **no tiene `Ratio`**. Los otros cuatro valores sí coinciden con el snapshot (−18, 10, 150, +4) | «Ratio 3» retirado, con el aviso de que no lo busque en la ventana. «Los otros cuatro valores» → «los otros tres» |
 | `BLOQUE_A` Parte 2: seis pasos para **crear** `Reunion_Llegada_Reto3` | ❌ Incorrecta | El objeto **ya existe** en la escena (línea 43859), con su `ReunionEnElCentro`, cuatro marcas, `soloReunir: 1` y `esperaMaxima: 20`, y ya está enganchado al `DespuesDelSalto` de `Avance_Reto2` (línea 38199 → `Convocar`). La misma guía lo da por existente 150 líneas más abajo | **Pendiente de decidir.** Seguir esos pasos el día de la prueba crea un duplicado y la reunión se convoca dos veces. Ver apartado 6 |
-| `PRUEBA_VIROO_CHECKLIST.md` | ⚠️ No verificable como vigente | Es anterior a noviembre: no menciona ningún bloque de ese mes | Conviene regenerarla después de cerrar lo de abajo |
+| `PRUEBA_VIROO_CHECKLIST.md` | ⚠️ No verificable como vigente | Es de agosto de 2026 y está escrita para la **primera** visita: no menciona ningún bloque de noviembre ni nada posterior a las pruebas del 29 de septiembre | **Hecho (4 dic).** No se reescribió encima, porque es el registro de aquella prueba: se le puso un aviso en la cabecera y se escribió **`PRUEBA_VIROO_LISTA_DIC2026.md`** para esta visita |
 
 ### 2.3 Las once observaciones
 

@@ -2,6 +2,15 @@
 
 Simulador de Pasteurización VR — UNAD
 
+> **Esta lista es de agosto de 2026 y corresponde a la PRIMERA visita.** Se
+> conserva como registro de aquella prueba y no se actualiza.
+>
+> Para la visita de diciembre, posterior a las pruebas de usuario del 29 de
+> septiembre, use **`PRUEBA_VIROO_LISTA_DIC2026.md`**, que cubre lo que cambió
+> desde entonces: las cuatro marcas por reunión, la puerta de orientación del
+> reto 1, el contador de lotes del grupo, los botones del tablero y los símbolos
+> que la fuente no trae.
+
 Todo lo verificable en modo Play ya está verificado. Esta lista cubre **solo lo que
 únicamente puede comprobarse con visor**, ordenado de forma que si algo falla pronto,
 no gastes la sesión en pruebas que dependen de ello.
